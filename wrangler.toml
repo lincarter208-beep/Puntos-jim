@@ -1,0 +1,14 @@
+name = "lin-programa-puntos"
+main = "worker.js"
+compatibility_date = "2026-12-27"
+
+[vars]
+# URL exacta donde publiques el index.html, sin barra final.
+PUBLIC_BASE_URL = "https://TU-USUARIO.github.io/TU-REPOSITORIO"
+# Origen permitido. Ejemplo: https://TU-USUARIO.github.io
+SITE_ORIGIN = "https://TU-USUARIO.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lin-programa-puntos"
+database_id = "REEMPLAZAR_CON_EL_ID_DE_TU_D1"
