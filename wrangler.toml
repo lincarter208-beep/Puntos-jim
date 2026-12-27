@@ -3,12 +3,13 @@ main = "worker.js"
 compatibility_date = "2026-12-27"
 
 [vars]
-# URL exacta donde publiques el index.html, sin barra final.
-PUBLIC_BASE_URL = "https://TU-USUARIO.github.io/TU-REPOSITORIO"
-# Origen permitido. Ejemplo: https://TU-USUARIO.github.io
-SITE_ORIGIN = "https://TU-USUARIO.github.io"
+# Dirección de la página publicada
+PUBLIC_BASE_URL = "https://lincarter208-beep.github.io/Puntos-jim"
+
+# Origen permitido
+SITE_ORIGIN = "https://lincarter208-beep.github.io"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "lin-programa-puntos"
-database_id = "REEMPLAZAR_CON_EL_ID_DE_TU_D1"
+database_id = "c0c40c96-d511-447e-b066-d406576bfc2f"
