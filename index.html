@@ -86,7 +86,7 @@ button,input,select{font:inherit}button{border:0;cursor:pointer}.wrap{width:min(
 <div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
 <script>
 /* CONFIGURACIÓN: cuando publiquemos el Worker, colocar aquí su URL */
-const API_BASE = "https://TU-WORKER.TU-CUENTA.workers.dev";
+const API_BASE = "https://lin-programa-puntos.lincarter208.workers.dev";
 const $ = id => document.getElementById(id);
 let authToken = sessionStorage.getItem("points_auth") || "";
 let scanner = null, currentCustomer = null, clientToken = new URLSearchParams(location.search).get("token") || "";
