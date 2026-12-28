@@ -2,128 +2,299 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090d16">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#245a9b">
 <title>Programa de Puntos</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <style>
-:root{--bg:#090d16;--panel:#121a29;--panel2:#182337;--line:#26344b;--text:#f4f7fb;--muted:#9aa9bd;--red:#ed2638;--green:#20c997;--yellow:#ffc857;--radius:17px}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% -10%,#1a2940 0,transparent 36%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button,input,select{font:inherit}button{border:0;cursor:pointer}.wrap{width:min(1120px,100%);margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 22px}.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:19px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--red),#9d1428);display:grid;place-items:center;font-size:20px;box-shadow:0 8px 24px #ed263833}.muted{color:var(--muted)}.small{font-size:12px}.card{background:linear-gradient(145deg,#151f30,#101827);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 12px 32px #0003}.hero{padding:24px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}.span3{grid-column:span 3}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,5vw,38px);line-height:1.1;margin-bottom:9px}h2{font-size:20px;margin-bottom:14px}h3{font-size:16px;margin-bottom:8px}.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}.field label{font-size:13px;color:#c4cfdd;font-weight:650}input,select{width:100%;background:#0b1220;color:var(--text);border:1px solid #30415c;border-radius:11px;padding:13px 14px;outline:none}input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px #ed263822}.btn{padding:12px 16px;border-radius:11px;font-weight:750;background:var(--red);color:white;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.secondary{background:#26354b;color:#eaf0f8}.btn.ghost{background:transparent;border:1px solid #40516a;color:#dce6f2}.btn.good{background:#087e61}.btn.warn{background:#8e6415}.btn.danger{background:#7f1d2b}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.tab{background:#172338;color:#cbd6e5;padding:10px 14px;border-radius:10px;font-weight:700}.tab.active{background:var(--red);color:white}.hidden{display:none!important}.stat{font-size:28px;font-weight:850;margin:5px 0}.pill{display:inline-flex;align-items:center;border-radius:99px;padding:5px 9px;background:#26354b;color:#dce6f2;font-size:12px;font-weight:750}.notice{padding:12px 14px;border-radius:12px;background:#142a2a;border:1px solid #23614f;color:#b9f4df;margin:12px 0}.error{background:#351820;border-color:#73303d;color:#ffc5cc}.list{display:grid;gap:9px}.item{background:#0d1625;border:1px solid #26364d;border-radius:12px;padding:13px;display:flex;justify-content:space-between;gap:12px;align-items:center}.item strong{display:block}.item .meta{font-size:12px;color:var(--muted);margin-top:3px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:560px}td,th{text-align:left;padding:11px;border-bottom:1px solid #28364b;font-size:13px}th{color:#aab9cc}.qrbox{background:white;border-radius:15px;padding:12px;display:inline-grid;place-items:center;min-width:190px;min-height:190px}.qrbox canvas{max-width:100%}.balance{font-size:42px;font-weight:900;color:#fff}.balance small{font-size:15px;color:var(--muted)}.clienthead{text-align:center;padding:26px}.clienthead .qrbox{margin:18px auto}.modalback{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:18px;z-index:10}.modal{width:min(500px,100%);max-height:90vh;overflow:auto;background:#111b2b;border:1px solid #34445c;border-radius:18px;padding:20px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#eff5ff;color:#111;padding:12px 17px;border-radius:12px;font-weight:750;z-index:20;box-shadow:0 10px 35px #0008;max-width:90%;text-align:center}.scanner{max-width:460px;margin:auto}.footer{text-align:center;color:#73839a;font-size:12px;padding:25px 0}.divider{height:1px;background:#26364d;margin:16px 0}
-@media(max-width:720px){.wrap{padding:13px}.span8,.span6,.span4,.span3{grid-column:span 12}.hero{padding:19px}.top{align-items:flex-start}.item{align-items:flex-start}.balance{font-size:36px}}
+:root{--blue:#245a9b;--blue2:#397fc1;--light:#eaf2fb;--line:#9eb6d1;--ink:#182b42;--muted:#60748b;--white:#fff;--green:#287a43;--red:#a52e35}
+*{box-sizing:border-box}
+body{margin:0;background:#c8d7e8;color:var(--ink);font:14px Tahoma,Arial,sans-serif}
+header{background:linear-gradient(#4b86c4,#17477e);color:white;border-bottom:3px solid #102f52;padding:12px 14px;box-shadow:0 2px 5px #38536b}
+.head{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-size:21px;font-weight:bold;text-shadow:1px 2px #173d68}
+.tag{font-size:11px;color:#e0edfa;margin-top:3px}
+main{max-width:1000px;margin:16px auto;padding:0 12px}
+.panel{background:#f7faff;border:1px solid #91abc8;border-radius:5px;box-shadow:0 2px 5px #58718c55;margin-bottom:13px}
+.panel-title{padding:9px 12px;background:linear-gradient(#f5f9ff,#d7e5f4);border-bottom:1px solid #a9bfd8;font-weight:bold;color:#244b76}
+.pad{padding:13px}
+.nav{display:flex;flex-wrap:wrap;gap:5px;padding:8px;background:#d9e6f3;border-bottom:1px solid #a9bfd8}
+button{font: bold 13px Tahoma,Arial;cursor:pointer;border:1px solid #1b4b7c;border-radius:4px;padding:9px 13px;color:white;background:linear-gradient(#5794d0,#245a9b);text-shadow:0 1px #173d68;box-shadow:inset 0 1px #ffffff88,0 1px 2px #0002}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.55;cursor:wait}
+button.gray{color:#263d57;text-shadow:none;border-color:#8ca4bf;background:linear-gradient(#fff,#d9e3ee)}
+button.green{background:linear-gradient(#62a96e,#287a43);border-color:#1d6032}
+button.red{background:linear-gradient(#d46b70,#a52e35);border-color:#84242b}
+input,select{font:14px Tahoma,Arial;width:100%;padding:9px;border:1px solid #91a9c3;border-radius:3px;background:white;color:#172b42;box-shadow:inset 0 1px 2px #0001}
+label{font-weight:bold;font-size:12px;display:block;margin:9px 0 4px;color:#405b78}
+h1{font-size:21px;margin:0 0 7px;color:#244b76}
+h2{font-size:16px;margin:0 0 10px;color:#244b76}
+p{line-height:1.45}
+.muted{color:var(--muted);font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{border:1px solid #b2c5d9;background:#edf4fb;padding:12px;border-radius:4px}
+.stat b{display:block;font-size:23px;color:#245a9b;margin-top:4px}
+.list{display:grid;gap:7px}
+.item{background:white;border:1px solid #bdcddd;padding:10px;border-radius:3px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.item small{display:block;color:#647b94;margin-top:3px}
+.notice{padding:10px;border:1px solid #8eafcc;background:#e7f1fc;margin:9px 0;border-radius:3px}
+.notice.error{border-color:#d59a9d;background:#fff0f0;color:#8d2028}
+.hidden{display:none!important}
+.tabscreen{padding:13px}
+#reader{max-width:420px;margin:10px auto}
+.qr{background:white;padding:10px;display:inline-block;border:1px solid #9eb1c6}
+table{border-collapse:collapse;width:100%;background:white}
+th,td{text-align:left;padding:8px;border:1px solid #b7c8d9;font-size:12px}
+th{background:#dce8f4}
+footer{text-align:center;color:#5b7189;font-size:11px;padding:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.head{align-items:flex-start}.nav button{flex:1 1 42%}.row>*{min-width:100%}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="top">
- <div class="brand"><div class="logo">★</div><div><div id="brandName">Programa de Puntos</div><div class="muted small">Beneficios para nuestros clientes</div></div></div>
- <button class="btn ghost hidden" id="logoutBtn" onclick="logout()">Salir</button>
+<header>
+ <div class="head">
+  <div><div class="logo">★ PROGRAMA DE PUNTOS</div><div class="tag">Sistema sencillo de clientes y beneficios</div></div>
+  <button id="exitBtn" class="gray hidden" type="button" onclick="logout()">Salir</button>
+ </div>
 </header>
-<main id="app">
- <section id="loading" class="card"><p class="muted">Cargando aplicación…</p></section>
- <section id="localPasswordView" class="card hero hidden">
-  <span class="pill">ACCESO AL SISTEMA</span><h1>Programa de Puntos</h1><p class="muted">Introduce la contraseña local para continuar.</p>
-  <form id="localPasswordForm"><div class="field"><label>Contraseña</label><input id="localPassword" type="password" autocomplete="off" required placeholder="Contraseña de acceso"></div><button class="btn" type="submit">Ingresar</button></form>
-  <div id="localPasswordMsg"></div>
-  <p class="muted small" style="margin-top:14px">¿Eres cliente? Abre tu enlace personal de puntos.</p>
- </section>
- <section id="connectionView" class="card hero hidden">
-  <span class="pill">CONEXIÓN</span><h1>Conectar sistema</h1><p class="muted">Introduce la dirección de tu Worker de Cloudflare. Se guardará en este dispositivo.</p>
-  <form id="connectionForm"><div class="field"><label>Dirección de la API (Worker)</label><input id="apiUrlInput" type="url" required placeholder="https://tu-worker.workers.dev"></div><button class="btn" type="submit">Conectar y entrar</button></form>
-  <div id="connectionMsg"></div>
- </section>
- <section id="adminView" class="hidden">
-  <div class="card hero"><span class="pill">ADMINISTRACIÓN</span><h1>Panel de control</h1><p class="muted">Administra clientes, compañeros, puntos y premios.</p></div>
-  <nav class="tabs"><button class="tab active" data-tab="dash">Resumen</button><button class="tab" data-tab="customers">Clientes</button><button class="tab" data-tab="sellers">Compañeros</button><button class="tab" data-tab="prizes">Premios</button><button class="tab" data-tab="settings">Regla de puntos</button><button class="tab" data-tab="movements">Movimientos</button></nav>
-  <section id="tab-dash" class="tabpane"><div class="grid">
-   <div class="card span4"><div class="muted small">Clientes registrados</div><div class="stat" id="statCustomers">—</div></div>
-   <div class="card span4"><div class="muted small">Puntos en circulación</div><div class="stat" id="statPoints">—</div></div>
-   <div class="card span4"><div class="muted small">Premios disponibles</div><div class="stat" id="statPrizes">—</div></div>
-   <div class="card span12"><h2>Actividad reciente</h2><div id="recentList" class="list"></div></div>
-  </div></section>
-  <section id="tab-customers" class="tabpane hidden"><div class="grid">
-   <div class="card span4"><h2>Crear cliente</h2><form id="customerForm">
-    <div class="field"><label>Nombre completo</label><input id="customerName" required maxlength="120" placeholder="Nombre y apellido"></div>
-    <div class="field"><label>DNI</label><input id="customerDni" required inputmode="numeric" maxlength="20" placeholder="Documento"></div>
-    <button class="btn" type="submit">Crear cliente y generar enlace</button></form><div id="customerCreated"></div></div>
-   <div class="card span8"><h2>Clientes registrados</h2><div id="customersList" class="list"></div></div>
-  </div></section>
-  <section id="tab-sellers" class="tabpane hidden"><div class="grid">
-   <div class="card span4"><h2>Agregar compañero</h2><form id="sellerForm">
-    <div class="field"><label>Nombre del compañero</label><input id="sellerName" required maxlength="100"></div>
-    <div class="field"><label>Contraseña personal</label><input id="sellerPassword" required type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
-    <button class="btn" type="submit">Crear acceso</button></form><p class="muted small">La contraseña se guarda de forma segura en el servidor, nunca en este archivo.</p></div>
-   <div class="card span8"><h2>Compañeros con acceso</h2><div id="sellersList" class="list"></div></div>
-  </div></section>
-  <section id="tab-prizes" class="tabpane hidden"><div class="grid">
-   <div class="card span4"><h2>Agregar premio</h2><form id="prizeForm">
-    <div class="field"><label>Nombre del producto o premio</label><input id="prizeName" required maxlength="100"></div>
-    <div class="field"><label>Puntos necesarios</label><input id="prizePoints" type="number" min="1" step="1" required></div>
-    <button class="btn" type="submit">Guardar premio</button></form></div>
-   <div class="card span8"><h2>Premios disponibles</h2><div id="prizesList" class="list"></div></div>
-  </div></section>
-  <section id="tab-settings" class="tabpane hidden"><div class="card" style="max-width:620px"><h2>Configurar cómo se ganan puntos</h2><p class="muted">Ejemplo: si cada $1.000 otorga 10 puntos, una compra de $3.000 suma 30 puntos. Puedes cambiar la regla cuando quieras.</p>
-   <form id="settingsForm"><div class="field"><label>Por cada importe de dinero ($)</label><input id="unitAmount" type="number" min="1" step="0.01" required></div><div class="field"><label>Se entregan estos puntos</label><input id="unitPoints" type="number" min="1" step="1" required></div><div class="field"><label>Nombre del programa o compañía</label><input id="programName" maxlength="70"></div><button class="btn" type="submit">Guardar configuración</button></form>
-  </div></section>
-  <section id="tab-movements" class="tabpane hidden"><div class="card"><h2>Movimientos de puntos</h2><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Movimiento</th><th>Puntos</th><th>Compañero</th></tr></thead><tbody id="movementsBody"></tbody></table></div></div></section>
- </section>
- <section id="sellerView" class="hidden">
-  <div class="card hero"><span class="pill">PANEL DE VENTAS</span><h1>Atender cliente</h1><p class="muted">Escanea el QR personal del cliente o búscalo por DNI.</p></div>
-  <div class="grid" style="margin-top:14px">
-   <div class="card span6"><h2>Escanear QR</h2><div id="reader" class="scanner"></div><div class="actions"><button class="btn secondary" onclick="startScanner()">Abrir cámara</button><button class="btn ghost" onclick="stopScanner()">Cerrar cámara</button></div></div>
-   <div class="card span6"><h2>Buscar por DNI</h2><form id="searchForm"><div class="field"><label>DNI del cliente</label><input id="searchDni" inputmode="numeric" required></div><button class="btn" type="submit">Buscar cliente</button></form><div id="searchMsg"></div></div>
-   <div class="card span12 hidden" id="customerFicha"></div>
+<main>
+ <section id="login" class="panel">
+  <div class="panel-title">Acceso al sistema</div>
+  <div class="pad">
+   <h1>Bienvenido</h1>
+   <p class="muted">Todos los compañeros utilizan la misma contraseña y trabajan sobre los mismos datos.</p>
+   <label>Contraseña compartida</label>
+   <input id="password" type="password" placeholder="Contraseña" autocomplete="current-password">
+   <label>Dirección de API</label>
+   <input id="apiInput" type="url" value="https://lin-programa-puntos.lincarter208.workers.dev" autocomplete="url">
+   <div class="row" style="margin-top:12px">
+    <button id="enterBtn" type="button" onclick="enter()">Ingresar</button>
+    <button class="gray" type="button" onclick="checkApi()">Probar conexión</button>
+   </div>
+   <div id="loginMsg"></div>
+   <p class="muted">La contraseña inicial es 1234. Puedes cambiarla en la constante LOCAL_PASSWORD dentro de este archivo.</p>
   </div>
  </section>
- <section id="clientView" class="hidden">
-  <div class="card clienthead"><span class="pill">TU CUENTA DE PUNTOS</span><h1 id="clientName">Hola</h1><p class="muted" id="clientDni"></p><div class="balance"><span id="clientPoints">0</span> <small>puntos</small></div><div class="qrbox"><canvas id="clientQr"></canvas></div><p class="muted small">Presenta este QR al compañero de la compañía para sumar o canjear puntos.</p></div>
-  <div class="grid" style="margin-top:14px"><div class="card span6"><h2>Premios disponibles</h2><div id="clientPrizes" class="list"></div></div><div class="card span6"><h2>Tu historial</h2><div id="clientHistory" class="list"></div></div></div>
+
+ <section id="app" class="panel hidden">
+  <div class="panel-title" id="programTitle">Panel de trabajo</div>
+  <nav class="nav">
+   <button type="button" onclick="screen('home')">Inicio / Ventas</button>
+   <button type="button" onclick="screen('customers');loadCustomers()">Clientes</button>
+   <button type="button" onclick="screen('prizes');loadPrizes()">Premios</button>
+   <button type="button" onclick="screen('history');loadMovements()">Movimientos</button>
+  </nav>
+
+  <section id="home" class="tabscreen">
+   <h1>Atender cliente</h1>
+   <p class="muted">Busca por DNI o escanea el QR del cliente. Después registra su compra o canje.</p>
+   <div class="row">
+    <div><label>Buscar por DNI</label><input id="dniSearch" inputmode="numeric" placeholder="Escribe el DNI"></div>
+    <div style="flex:0 0 auto;align-self:end"><button type="button" onclick="searchCustomer()">Buscar</button></div>
+   </div>
+   <div class="row" style="margin-top:9px">
+    <button type="button" class="gray" onclick="startScanner()">Abrir escáner QR</button>
+    <button type="button" class="gray" onclick="stopScanner()">Cerrar cámara</button>
+   </div>
+   <div id="reader"></div><div id="saleMsg"></div>
+   <div id="customerCard" class="panel hidden" style="margin-top:12px">
+    <div class="panel-title">Ficha del cliente</div>
+    <div class="pad" id="customerInfo"></div>
+   </div>
+   <div class="grid" style="margin-top:12px">
+    <div class="stat">Clientes registrados<b id="countCustomers">—</b></div>
+    <div class="stat">Premios disponibles<b id="countPrizes">—</b></div>
+   </div>
+  </section>
+
+  <section id="customers" class="tabscreen hidden">
+   <h1>Clientes</h1>
+   <div class="panel">
+    <div class="panel-title">Registrar cliente nuevo</div>
+    <div class="pad">
+     <label>Nombre completo</label><input id="newName" maxlength="120" placeholder="Nombre y apellido">
+     <label>DNI</label><input id="newDni" maxlength="20" inputmode="numeric" placeholder="Documento">
+     <button style="margin-top:11px" type="button" onclick="createCustomer()">Crear cliente y generar QR</button>
+     <div id="createdMsg"></div>
+    </div>
+   </div>
+   <h2>Clientes registrados</h2>
+   <div id="customerList" class="list">Pulsa actualizar para ver los clientes.</div>
+   <button class="gray" style="margin-top:10px" onclick="loadCustomers()">Actualizar lista</button>
+  </section>
+
+  <section id="prizes" class="tabscreen hidden">
+   <h1>Premios</h1>
+   <div class="panel">
+    <div class="panel-title">Agregar un premio</div>
+    <div class="pad">
+     <label>Nombre del premio</label><input id="prizeName" maxlength="100" placeholder="Ej. Descuento">
+     <label>Puntos necesarios</label><input id="prizePoints" type="number" min="1" step="1" placeholder="Ej. 100">
+     <button style="margin-top:11px" onclick="createPrize()">Guardar premio</button>
+    </div>
+   </div>
+   <div id="prizeList" class="list"></div>
+  </section>
+
+  <section id="history" class="tabscreen hidden">
+   <h1>Últimos movimientos</h1>
+   <div id="movementList" class="list">Cargando movimientos…</div>
+   <button class="gray" style="margin-top:10px" onclick="loadMovements()">Actualizar</button>
+  </section>
  </section>
+ <footer>Programa de Puntos · Uso interno de la compañía</footer>
 </main>
-<div class="footer">Sistema de puntos · Acceso protegido</div>
-</div>
-<div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
 <script>
-/* CONFIGURACIÓN: cuando publiquemos el Worker, colocar aquí su URL */
-const DEFAULT_API_BASE = "https://lin-programa-puntos.lincarter208.workers.dev";
-let API_BASE = localStorage.getItem("points_api_url") || DEFAULT_API_BASE;
-const LOCAL_PASSWORD = "1234"; // Puedes cambiar esta contraseña local.
+"use strict";
+const LOCAL_PASSWORD = "1234";
+const DEFAULT_API = "https://lin-programa-puntos.lincarter208.workers.dev";
 const $ = id => document.getElementById(id);
-let authToken = "";
-let scanner = null, currentCustomer = null, clientToken = new URLSearchParams(location.search).get("token") || "";
-let overviewCache = null;
-function show(id){["loading","localPasswordView","connectionView","adminView","sellerView","clientView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("logoutBtn").classList.toggle("hidden",id!=="adminView"&&id!=="sellerView");}
-function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2800)}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function api(path,{method="GET",body=null,auth=true}={}){if(!API_BASE.startsWith("https://"))throw Error("La dirección de la API debe comenzar con https://");let headers={"Content-Type":"application/json"};let r=await fetch(API_BASE.replace(/\/$/,"")+path,{method,headers,body:body?JSON.stringify(body):undefined});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||d.message||"No se pudo completar la operación.");return d}
-function fail(el,e){if(el)el.innerHTML='<div class="notice error">'+esc(e.message)+'</div>';else toast(e.message)}
-$("localPasswordForm").addEventListener("submit",e=>{e.preventDefault();if($("localPassword").value!==LOCAL_PASSWORD){$("localPasswordMsg").innerHTML='<div class="notice error">Contraseña incorrecta.</div>';return;}$("localPassword").value="";$("localPasswordMsg").innerHTML="";$("apiUrlInput").value=API_BASE;show("connectionView")});
-$("connectionForm").addEventListener("submit",async e=>{e.preventDefault();$("connectionMsg").innerHTML="";const value=$("apiUrlInput").value.trim().replace(/\/$/,"");if(!/^https:\/\//i.test(value)){fail($("connectionMsg"),new Error("Introduce una dirección HTTPS válida."));return;}API_BASE=value;try{const r=await fetch(API_BASE+"/api/health");if(!r.ok)throw Error("El Worker respondió con un error.");const h=await r.json();if(!h.ok)throw Error("No se pudo verificar el Worker.");localStorage.setItem("points_api_url",API_BASE);await api("/api/auth/me");show("adminView");await loadOverview();}catch(err){fail($("connectionMsg"),err)}});
-async function boot(){try{if(clientToken){await loadClient();return;}show("localPasswordView");}catch(e){show("localPasswordView");toast(e.message)}}
-function logout(){stopScanner();authToken="";show("localPasswordView");$("localPassword").value=""}
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tabpane").forEach(x=>x.classList.toggle("hidden",x.id!=="tab-"+b.dataset.tab));if(b.dataset.tab==="customers")loadCustomers();if(b.dataset.tab==="sellers")loadSellers();if(b.dataset.tab==="prizes")loadPrizes();if(b.dataset.tab==="settings")loadSettings();if(b.dataset.tab==="movements")loadMovements()}));
-async function loadOverview(){try{let d=await api("/api/admin/overview");overviewCache=d;$("statCustomers").textContent=d.stats?.customers??d.customers?.length??0;$("statPoints").textContent=d.stats?.points??"—";$("statPrizes").textContent=d.stats?.prizes??d.products?.length??0;let a=d.recent||d.movements||[];$("recentList").innerHTML=a.slice(0,8).map(m=>`<div class="item"><div><strong>${esc(m.customer_name||m.name||"Movimiento")}</strong><div class="meta">${esc(m.description||m.type||"")}</div></div><span class="pill">${Number(m.points||0)>0?"+":""}${esc(m.points||0)} pts</span></div>`).join("")||'<p class="muted">Todavía no hay movimientos.</p>'}catch(e){toast(e.message)}}
-$("customerForm").addEventListener("submit",async e=>{e.preventDefault();try{let d=await api("/api/admin/customers",{method:"POST",body:{name:$("customerName").value.trim(),dni:$("customerDni").value.trim()}});let url=d.client_url||d.url;if(!url&&d.client_token)url=location.origin+location.pathname+"?token="+encodeURIComponent(d.client_token);$("customerCreated").innerHTML=url?`<div class="notice"><b>Cliente creado.</b><br><div class="small" style="word-break:break-all;margin:8px 0">${esc(url)}</div><button class="btn secondary" onclick="copyText('${encodeURIComponent(url)}')">Copiar enlace personal</button></div>`:'<div class="notice">Cliente creado correctamente.</div>';$("customerForm").reset();loadCustomers();loadOverview()}catch(err){toast(err.message)}});
-async function loadCustomers(){try{let d=await api("/api/admin/customers");let a=d.customers||d.items||d;$("customersList").innerHTML=a.map(c=>`<div class="item"><div><strong>${esc(c.name)}</strong><div class="meta">DNI: ${esc(c.dni)} · ${esc(c.status||"Activo")}</div></div><div class="actions"><button class="btn secondary" onclick="copyText('${encodeURIComponent(c.client_url||"")}')">Copiar link</button></div></div>`).join("")||'<p class="muted">No hay clientes todavía.</p>'}catch(e){$("customersList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>'}}
-$("sellerForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/sellers",{method:"POST",body:{name:$("sellerName").value.trim(),password:$("sellerPassword").value}});$("sellerForm").reset();toast("Acceso creado");loadSellers()}catch(err){toast(err.message)}});
-async function loadSellers(){try{let d=await api("/api/admin/sellers");let a=d.sellers||d.items||d;$("sellersList").innerHTML=a.map(s=>`<div class="item"><div><strong>${esc(s.name)}</strong><div class="meta">${esc(s.status||"Activo")}</div></div></div>`).join("")||'<p class="muted">No hay compañeros agregados.</p>'}catch(e){$("sellersList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>'}}
-$("prizeForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/products",{method:"POST",body:{name:$("prizeName").value.trim(),points:Number($("prizePoints").value)}});$("prizeForm").reset();toast("Premio guardado");loadPrizes();loadOverview()}catch(err){toast(err.message)}});
-async function loadPrizes(){try{let d=await api("/api/admin/products");let a=d.products||d.items||d;$("prizesList").innerHTML=a.map(p=>`<div class="item"><div><strong>${esc(p.name)}</strong><div class="meta">${esc(p.points)} puntos</div></div></div>`).join("")||'<p class="muted">Todavía no hay premios.</p>'}catch(e){$("prizesList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>'}}
-async function loadSettings(){try{let d=await api("/api/admin/settings");let s=d.settings||d;$("unitAmount").value=s.unit_amount??1000;$("unitPoints").value=s.unit_points??10;$("programName").value=s.program_name??$("brandName").textContent}catch(e){toast(e.message)}}
-$("settingsForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/settings",{method:"PUT",body:{unit_amount:Number($("unitAmount").value),unit_points:Number($("unitPoints").value),program_name:$("programName").value.trim()}});$("brandName").textContent=$("programName").value.trim()||"Programa de Puntos";toast("Configuración guardada")}catch(err){toast(err.message)}});
-async function loadMovements(){try{let d=await api("/api/admin/movements");let a=d.movements||d.items||d;$("movementsBody").innerHTML=a.map(m=>`<tr><td>${esc(m.created_at||m.date||"")}</td><td>${esc(m.customer_name||"")}</td><td>${esc(m.description||m.type||"")}</td><td>${esc(m.points)}</td><td>${esc(m.seller_name||"")}</td></tr>`).join("")}catch(e){$("movementsBody").innerHTML=`<tr><td colspan="5">${esc(e.message)}</td></tr>`}}
-async function startScanner(){try{if(!window.Html5Qrcode)throw Error("No se pudo cargar el lector QR.");if(!scanner)scanner=new Html5Qrcode("reader");await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},async text=>{stopScanner();let token=text;if(text.includes("token=")){try{token=new URL(text).searchParams.get("token")||text}catch{}}await scanCustomer(token)})}catch(e){toast(e.message)}}
-async function stopScanner(){if(scanner){try{if(scanner.isScanning)await scanner.stop();}catch{} }}
-async function scanCustomer(qr){try{let d=await api("/api/seller/scan",{method:"POST",body:{qr_token:qr}});renderFicha(d.customer||d)}catch(e){toast(e.message)}}
-$("searchForm").addEventListener("submit",async e=>{e.preventDefault();try{let d=await api("/api/seller/search",{method:"POST",body:{dni:$("searchDni").value.trim()}});renderFicha(d.customer||d)}catch(err){fail($("searchMsg"),err)}});
-function renderFicha(c){currentCustomer=c;$("customerFicha").classList.remove("hidden");$("customerFicha").innerHTML=`<span class="pill">FICHA DEL CLIENTE</span><h2 style="margin-top:12px">${esc(c.name)}</h2><p class="muted">DNI: ${esc(c.dni)}</p><div class="balance">${esc(c.points??c.balance??0)} <small>puntos</small></div><div class="divider"></div><div class="grid"><div class="span6"><h3>Registrar compra</h3><div class="field"><label>Importe de la compra ($)</label><input id="purchaseAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 3500"></div><button class="btn good" onclick="registerPurchase()">Confirmar compra y sumar puntos</button></div><div class="span6"><h3>Canjear premio</h3><div class="field"><label>Premio</label><select id="redeemProduct"><option value="">Cargando premios…</option></select></div><button class="btn warn" onclick="redeemPrize()">Confirmar canje</button></div></div>`;loadRedeemOptions()}
-async function loadRedeemOptions(){try{let d=await api("/api/seller/products");let a=d.products||d.items||d;$("redeemProduct").innerHTML='<option value="">Seleccionar premio</option>'+a.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.points)} pts</option>`).join("")}catch(e){$("redeemProduct").innerHTML='<option value="">No se pudieron cargar los premios</option>'}}
-async function registerPurchase(){let amount=Number($("purchaseAmount").value);if(!amount||amount<=0)return toast("Ingresa un importe válido.");try{let d=await api("/api/seller/purchase",{method:"POST",body:{customer_id:currentCustomer.id,amount}});toast(`Compra registrada. Se sumaron ${d.points_added??d.points??0} puntos.`);await scanCustomer(currentCustomer.qr_token||currentCustomer.id)}catch(e){toast(e.message)}}
-async function redeemPrize(){let product_id=$("redeemProduct").value;if(!product_id)return toast("Selecciona un premio.");if(!confirm("¿Confirmas el canje de este premio?"))return;try{let d=await api("/api/seller/redeem",{method:"POST",body:{customer_id:currentCustomer.id,product_id}});toast("Canje realizado correctamente.");await scanCustomer(currentCustomer.qr_token||currentCustomer.id)}catch(e){toast(e.message)}}
-async function loadClient(){show("loading");let d=await api("/api/client/account?token="+encodeURIComponent(clientToken),{auth:false});let c=d.customer||d;$("clientName").textContent=c.name||"Mi cuenta";$("clientDni").textContent="DNI: "+(c.dni||"");$("clientPoints").textContent=c.points??c.balance??0;let qr=c.qr_token||clientToken;QRCode.toCanvas($("clientQr"),qr,{width:190,margin:1,color:{dark:"#101827",light:"#ffffff"}});let prizes=d.products||d.prizes||[];$("clientPrizes").innerHTML=prizes.map(p=>`<div class="item"><div><strong>${esc(p.name)}</strong><div class="meta">${esc(p.points)} puntos</div></div><span class="pill">Premio</span></div>`).join("")||'<p class="muted">Todavía no hay premios publicados.</p>';let hist=d.movements||d.history||[];$("clientHistory").innerHTML=hist.map(m=>`<div class="item"><div><strong>${esc(m.description||m.type||"Movimiento")}</strong><div class="meta">${esc(m.created_at||m.date||"")}</div></div><span class="pill">${Number(m.points)>0?"+":""}${esc(m.points)} pts</span></div>`).join("")||'<p class="muted">Todavía no tienes movimientos.</p>';show("clientView");$("brandName").textContent=d.program_name||"Programa de Puntos"}
-function copyText(encoded){let s=decodeURIComponent(encoded);if(!s)return toast("El enlace no está disponible.");navigator.clipboard?.writeText(s).then(()=>toast("Enlace copiado")).catch(()=>prompt("Copia el enlace:",s))}
-boot();
+let API = localStorage.getItem("lin_points_api") || DEFAULT_API;
+let currentCustomer = null;
+let scanner = null;
+let productsCache = [];
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showMessage(id,msg,error=false){$(id).innerHTML='<div class="notice '+(error?'error':'')+'">'+esc(msg)+'</div>';}
+function apiBase(){return String(API||"").trim().replace(/\/+$/,"");}
+async function request(path,method="GET",data=null){
+ const base=apiBase();
+ if(!/^https:\/\/[a-z0-9.-]+$/i.test(base)) throw new Error("La dirección de API no es válida.");
+ const opt={method,mode:"cors",credentials:"omit",cache:"no-store"};
+ if(data!==null){opt.headers={"Content-Type":"application/json"};opt.body=JSON.stringify(data);}
+ let response;
+ try{response=await fetch(base+path,opt);}
+ catch(e){throw new Error("No se pudo conectar. Comprueba CORS del Worker y que SITE_ORIGIN sea https://lincarter208-beep.github.io");}
+ const raw=await response.text();let result={};
+ try{result=raw?JSON.parse(raw):{};}catch{throw new Error("El Worker respondió algo que no es JSON: "+raw.slice(0,120));}
+ if(!response.ok)throw new Error(result.error||result.message||("Error HTTP "+response.status));
+ if(result.ok===false)throw new Error(result.error||result.message||"La operación no se pudo completar.");
+ return result;
+}
+async function checkApi(){
+ API=String($("apiInput").value||DEFAULT_API).trim().replace(/\/+$/,"");
+ try{const r=await request("/api/health");if(!r.ok)throw new Error("La API no confirmó el estado.");localStorage.setItem("lin_points_api",API);showMessage("loginMsg","Conexión correcta: "+(r.service||"API activa"));}
+ catch(e){showMessage("loginMsg",e.message,true);}
+}
+async function enter(){
+ API=String($("apiInput").value||DEFAULT_API).trim().replace(/\/+$/,"");
+ if($("password").value!==LOCAL_PASSWORD){showMessage("loginMsg","Contraseña incorrecta.",true);return;}
+ $("enterBtn").disabled=true;
+ try{
+  const r=await request("/api/health");
+  if(!r.ok)throw new Error("La API no está disponible.");
+  localStorage.setItem("lin_points_api",API);
+  sessionStorage.setItem("lin_points_open","1");
+  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("exitBtn").classList.remove("hidden");
+  $("password").value="";
+  await loadHome();
+ }catch(e){showMessage("loginMsg",e.message,true);}
+ finally{$("enterBtn").disabled=false;}
+}
+function logout(){stopScanner();sessionStorage.removeItem("lin_points_open");$("app").classList.add("hidden");$("login").classList.remove("hidden");$("exitBtn").classList.add("hidden");}
+function screen(name){["home","customers","prizes","history"].forEach(id=>$(id).classList.toggle("hidden",id!==name));stopScanner();}
+async function loadHome(){await Promise.allSettled([loadCustomersCount(),loadPrizesCount()]);}
+async function loadCustomersCount(){try{let d=await request("/api/admin/customers");let a=Array.isArray(d)?d:(d.customers||d.items||[]);$("countCustomers").textContent=a.length;}catch{$("countCustomers").textContent="—";}}
+async function loadPrizesCount(){try{let d=await request("/api/admin/products");productsCache=Array.isArray(d)?d:(d.products||d.items||[]);$("countPrizes").textContent=productsCache.length;}catch{$("countPrizes").textContent="—";}}
+async function createCustomer(){
+ const name=$("newName").value.trim(),dni=$("newDni").value.trim();
+ if(!name||!dni)return showMessage("createdMsg","Completa nombre y DNI.",true);
+ try{
+  const d=await request("/api/admin/customers","POST",{name,dni});
+  const c=d.customer||d;
+  let link=d.client_url||d.url||c.client_url;
+  if(!link&&c.client_token)link=location.origin+location.pathname+"?token="+encodeURIComponent(c.client_token);
+  let qrValue=link||c.qr_token||c.client_token||"";
+  $("createdMsg").innerHTML='<div class="notice"><b>Cliente creado correctamente.</b>'+(link?'<p style="word-break:break-all">'+esc(link)+'</p><button class="gray" onclick="copyValue(\''+encodeURIComponent(link)+'\')">Copiar enlace</button>':'')+'<div id="newQr" class="qr" style="margin-top:8px"></div></div>';
+  if(qrValue&&window.QRCode){const canvas=document.createElement("canvas");await QRCode.toCanvas(canvas,qrValue,{width:170,margin:1});$("newQr").appendChild(canvas);}
+  $("newName").value="";$("newDni").value="";
+  await loadCustomers();await loadCustomersCount();
+ }catch(e){showMessage("createdMsg",e.message,true);}
+}
+async function loadCustomers(){
+ $("customerList").textContent="Cargando…";
+ try{
+  const d=await request("/api/admin/customers");const a=Array.isArray(d)?d:(d.customers||d.items||[]);
+  $("customerList").innerHTML=a.map(c=>{
+   const link=c.client_url||"";
+   return '<div class="item"><div><b>'+esc(c.name)+'</b><small>DNI: '+esc(c.dni)+' · '+esc(c.points??c.balance??0)+' puntos</small></div>'+
+    (link?'<button class="gray" onclick="copyValue(\''+encodeURIComponent(link)+'\')">Copiar QR/link</button>':'')+'</div>';
+  }).join("")||'<div class="notice">Todavía no hay clientes.</div>';
+  $("countCustomers").textContent=a.length;
+ }catch(e){$("customerList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>';}
+}
+async function createPrize(){
+ const name=$("prizeName").value.trim(),points=Number($("prizePoints").value);
+ if(!name||!Number.isFinite(points)||points<=0)return toast("Completa el premio y sus puntos.");
+ try{await request("/api/admin/products","POST",{name,points});$("prizeName").value="";$("prizePoints").value="";await loadPrizes();toast("Premio guardado.");}
+ catch(e){toast(e.message);}
+}
+async function loadPrizes(){
+ try{const d=await request("/api/admin/products");productsCache=Array.isArray(d)?d:(d.products||d.items||[]);
+ $("prizeList").innerHTML=productsCache.map(p=>'<div class="item"><div><b>'+esc(p.name)+'</b><small>'+esc(p.points)+' puntos</small></div></div>').join("")||'<div class="notice">No hay premios cargados.</div>';
+ $("countPrizes").textContent=productsCache.length;
+ }catch(e){$("prizeList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>';}
+}
+async function searchCustomer(){
+ const dni=$("dniSearch").value.trim();if(!dni)return showMessage("saleMsg","Escribe el DNI del cliente.",true);
+ try{const d=await request("/api/seller/search","POST",{dni});renderCustomer(d.customer||d);}
+ catch(e){showMessage("saleMsg",e.message,true);}
+}
+async function startScanner(){
+ try{
+  if(!window.Html5Qrcode)throw new Error("No se pudo cargar el lector QR.");
+  if(!scanner)scanner=new Html5Qrcode("reader");
+  await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:220,height:220}},async value=>{
+   await stopScanner();let token=value;
+   try{if(value.includes("token="))token=new URL(value).searchParams.get("token")||value;}catch{}
+   try{const d=await request("/api/seller/scan","POST",{qr_token:token});renderCustomer(d.customer||d);}
+   catch(e){showMessage("saleMsg",e.message,true);}
+  });
+ }catch(e){showMessage("saleMsg",e.message,true);}
+}
+async function stopScanner(){if(scanner){try{if(scanner.isScanning)await scanner.stop();}catch{}}}
+function renderCustomer(c){
+ currentCustomer=c;const pts=c.points??c.balance??0;
+ $("customerCard").classList.remove("hidden");
+ $("customerInfo").innerHTML='<h2>'+esc(c.name)+'</h2><p>DNI: '+esc(c.dni)+'</p><p style="font-size:24px;color:#245a9b"><b>'+esc(pts)+' puntos</b></p>'+
+ '<div class="grid"><div><label>Importe de compra ($)</label><input id="purchaseAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 3000"><button class="green" style="margin-top:8px;width:100%" onclick="purchase()">Sumar puntos</button></div>'+
+ '<div><label>Premio para canjear</label><select id="redeemSelect"><option value="">Seleccionar premio</option>'+productsCache.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' ('+esc(p.points)+' pts)</option>').join("")+'</select><button class="red" style="margin-top:8px;width:100%" onclick="redeem()">Canjear premio</button></div></div>';
+ $("saleMsg").innerHTML="";
+}
+async function purchase(){
+ const amount=Number($("purchaseAmount").value);if(!amount||amount<=0)return toast("Ingresa un importe válido.");
+ try{const d=await request("/api/seller/purchase","POST",{customer_id:currentCustomer.id,amount});
+ toast("Compra registrada. Puntos sumados: "+(d.points_added??d.points??"OK"));
+ await refreshCustomer();
+ }catch(e){toast(e.message);}
+}
+async function redeem(){
+ const product_id=$("redeemSelect").value;if(!product_id)return toast("Selecciona un premio.");
+ if(!confirm("¿Confirmas el canje?"))return;
+ try{await request("/api/seller/redeem","POST",{customer_id:currentCustomer.id,product_id});toast("Canje realizado.");await refreshCustomer();}
+ catch(e){toast(e.message);}
+}
+async function refreshCustomer(){
+ try{
+  const d=await request("/api/seller/scan","POST",{qr_token:currentCustomer.qr_token||currentCustomer.client_token||currentCustomer.id});
+  renderCustomer(d.customer||d);
+ }catch(e){toast("Operación guardada. Para actualizar el saldo, vuelve a buscar al cliente.");}
+}
+async function loadMovements(){
+ $("movementList").textContent="Cargando…";
+ try{const d=await request("/api/admin/movements");const a=Array.isArray(d)?d:(d.movements||d.items||[]);
+ $("movementList").innerHTML=a.slice(0,60).map(m=>'<div class="item"><div><b>'+esc(m.customer_name||"Cliente")+'</b><small>'+esc(m.description||m.type||"Movimiento")+' · '+esc(m.created_at||m.date||"")+'</small></div><b>'+((Number(m.points)>0)?"+":"")+esc(m.points??0)+' pts</b></div>').join("")||'<div class="notice">Todavía no hay movimientos.</div>';
+ }catch(e){$("movementList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>';}
+}
+function copyValue(encoded){const value=decodeURIComponent(encoded);if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(value).then(()=>toast("Copiado.")).catch(()=>prompt("Copia el enlace:",value));else prompt("Copia el enlace:",value);}
+function toast(msg){let t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#183d65;color:white;border:1px solid #8fb1d5;padding:11px 16px;z-index:20;max-width:90%;box-shadow:0 2px 8px #0005";document.body.appendChild(t);}t.textContent=msg;t.classList.remove("hidden");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.add("hidden"),3000);}
+if(sessionStorage.getItem("lin_points_open")==="1"){
+ $("login").classList.add("hidden");$("app").classList.remove("hidden");$("exitBtn").classList.remove("hidden");API=localStorage.getItem("lin_points_api")||DEFAULT_API;loadHome();
+}
+$("apiInput").value=API;
 </script>
 </body>
 </html>
