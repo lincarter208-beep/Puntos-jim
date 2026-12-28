@@ -1,7 +1,8 @@
 const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type,Authorization",
-  "Access-Control-Max-Age": "86400"
+  "Access-Control-Max-Age": "86400",
+  "Vary": "Origin"
 };
 
 function json(data, status = 200, origin = "*") {
@@ -30,6 +31,7 @@ function randomToken(bytes = 32) {
 
 async function hashPassword(password, salt = randomToken(16)) {
   const enc = new TextEncoder();
+
   const key = await crypto.subtle.importKey(
     "raw",
     enc.encode(password),
@@ -83,7 +85,12 @@ function originFor(req, env) {
   const origin = req.headers.get("Origin") || "";
 
   if (!allowed.length) return origin || "*";
-  return allowed.includes(origin) ? origin : allowed[0];
+
+  if (origin && allowed.includes(origin)) {
+    return origin;
+  }
+
+  return allowed[0];
 }
 
 async function sha(value) {
@@ -133,7 +140,8 @@ function requireRole(user, roles) {
 async function customerById(env, customerId) {
   return env.DB.prepare(`
     SELECT id,name,dni,points,qr_token,status
-    FROM customers WHERE id=?
+    FROM customers
+    WHERE id=?
   `).bind(customerId).first();
 }
 
@@ -165,7 +173,8 @@ async function getProducts(env) {
 
 async function ensureAdmin(env) {
   const exists = await env.DB.prepare(`
-    SELECT id FROM users
+    SELECT id
+    FROM users
     WHERE role='admin'
     LIMIT 1
   `).first();
@@ -197,6 +206,42 @@ async function ensureAdmin(env) {
 }
 
 /* =========================================
+   LECTURA DE QR
+   Acepta qr_token y client_token.
+========================================= */
+
+function extractQrValue(value) {
+  const raw = String(value || "").trim();
+
+  if (!raw) return {
+    qr_token: "",
+    client_token: ""
+  };
+
+  try {
+    const parsed = new URL(raw);
+    const token =
+      parsed.searchParams.get("token") ||
+      parsed.searchParams.get("client_token") ||
+      "";
+
+    if (token) {
+      return {
+        qr_token: "",
+        client_token: token
+      };
+    }
+  } catch {
+    // El valor puede ser un token directo.
+  }
+
+  return {
+    qr_token: raw,
+    client_token: raw
+  };
+}
+
+/* =========================================
    MANEJO PRINCIPAL
 ========================================= */
 
@@ -220,6 +265,8 @@ async function handle(req, env) {
     return fail("Ruta no encontrada", 404, origin);
   }
 
+  /* COMPROBAR API */
+
   if (path === "/api/health" && req.method === "GET") {
     return json({
       ok: true,
@@ -227,12 +274,13 @@ async function handle(req, env) {
     }, 200, origin);
   }
 
-  /* SETUP ORIGINAL */
+  /* CONFIGURACIÓN INICIAL */
 
   if (path === "/api/setup" && req.method === "POST") {
     const b = await body(req);
 
-    if (!env.ADMIN_SETUP_KEY || b.setup_key !== env.ADMIN_SETUP_KEY) {
+    if (!env.ADMIN_SETUP_KEY ||
+        b.setup_key !== env.ADMIN_SETUP_KEY) {
       return fail("Clave de configuración incorrecta", 403, origin);
     }
 
@@ -279,7 +327,7 @@ async function handle(req, env) {
     }, 201, origin);
   }
 
-  /* LOGIN ORIGINAL: COMPATIBILIDAD */
+  /* LOGIN COMPATIBLE CON HTML */
 
   if (path === "/api/auth/login" && req.method === "POST") {
     await ensureAdmin(env);
@@ -337,7 +385,7 @@ async function handle(req, env) {
   }
 
   /* =========================================
-     ACCESO ABIERTO AL PANEL
+     ACCESO COMPARTIDO AL PANEL
   ========================================= */
 
   await ensureAdmin(env);
@@ -353,8 +401,7 @@ async function handle(req, env) {
     return fail("No se pudo preparar el acceso al sistema", 500, origin);
   }
 
-  const admin = true;
-  const staff = true;
+  /* IDENTIFICACIÓN */
 
   if (path === "/api/auth/me" && req.method === "GET") {
     return json({
@@ -364,13 +411,14 @@ async function handle(req, env) {
     }, 200, origin);
   }
 
-  /* PANEL PRINCIPAL */
+  /* RESUMEN */
 
   if (path === "/api/admin/overview" && req.method === "GET") {
     const [cs, ps, rs, mv] = await Promise.all([
       env.DB.prepare(`
         SELECT COUNT(*) n
-        FROM customers WHERE status='active'
+        FROM customers
+        WHERE status='active'
       `).first(),
 
       env.DB.prepare(`
@@ -380,7 +428,8 @@ async function handle(req, env) {
 
       env.DB.prepare(`
         SELECT COUNT(*) n
-        FROM products WHERE active=1
+        FROM products
+        WHERE active=1
       `).first(),
 
       env.DB.prepare(`
@@ -405,7 +454,7 @@ async function handle(req, env) {
     }, 200, origin);
   }
 
-  /* CLIENTES */
+  /* CLIENTES: LISTAR */
 
   if (path === "/api/admin/customers" && req.method === "GET") {
     const r = await env.DB.prepare(`
@@ -424,6 +473,8 @@ async function handle(req, env) {
       }))
     }, 200, origin);
   }
+
+  /* CLIENTES: CREAR */
 
   if (path === "/api/admin/customers" && req.method === "POST") {
     const b = await body(req);
@@ -477,7 +528,7 @@ async function handle(req, env) {
     }, 201, origin);
   }
 
-  /* COMPAÑEROS */
+  /* COMPAÑEROS: LISTAR */
 
   if (path === "/api/admin/sellers" && req.method === "GET") {
     const r = await env.DB.prepare(`
@@ -495,6 +546,8 @@ async function handle(req, env) {
       }))
     }, 200, origin);
   }
+
+  /* COMPAÑEROS: CREAR */
 
   if (path === "/api/admin/sellers" && req.method === "POST") {
     const b = await body(req);
@@ -522,7 +575,7 @@ async function handle(req, env) {
     return json({ ok: true }, 201, origin);
   }
 
-  /* PREMIOS */
+  /* PREMIOS: LISTAR */
 
   if (path === "/api/admin/products" && req.method === "GET") {
     const r = await env.DB.prepare(`
@@ -535,6 +588,8 @@ async function handle(req, env) {
       products: r.results || []
     }, 200, origin);
   }
+
+  /* PREMIOS: CREAR */
 
   if (path === "/api/admin/products" && req.method === "POST") {
     const b = await body(req);
@@ -558,7 +613,7 @@ async function handle(req, env) {
     return json({ ok: true }, 201, origin);
   }
 
-  /* CONFIGURACIÓN */
+  /* CONFIGURACIÓN: CONSULTAR */
 
   if (path === "/api/admin/settings" && req.method === "GET") {
     const r = await env.DB.prepare(`
@@ -579,6 +634,8 @@ async function handle(req, env) {
       }
     }, 200, origin);
   }
+
+  /* CONFIGURACIÓN: GUARDAR */
 
   if (path === "/api/admin/settings" && req.method === "PUT") {
     const b = await body(req);
@@ -639,14 +696,15 @@ async function handle(req, env) {
     }, 200, origin);
   }
 
-  /* BUSCAR CLIENTE */
+  /* BUSCAR CLIENTE POR DNI */
 
   if (path === "/api/seller/search" && req.method === "POST") {
     const b = await body(req);
 
     const c = await env.DB.prepare(`
       SELECT id,name,dni,points,qr_token,status
-      FROM customers WHERE dni=?
+      FROM customers
+      WHERE dni=?
     `).bind(String(b.dni || "").trim()).first();
 
     if (!c || c.status !== "active") {
@@ -658,15 +716,45 @@ async function handle(req, env) {
     }, 200, origin);
   }
 
-  /* ESCANEAR QR */
+  /* ESCANEAR QR
+     Acepta:
+     - qr_token antiguo
+     - client_token
+     - URL completa del cliente con ?token=
+  */
 
   if (path === "/api/seller/scan" && req.method === "POST") {
     const b = await body(req);
 
-    const c = await env.DB.prepare(`
-      SELECT id,name,dni,points,qr_token,status
-      FROM customers WHERE qr_token=?
-    `).bind(String(b.qr_token || "")).first();
+    const value = extractQrValue(
+      b.qr_token ||
+      b.token ||
+      b.client_token ||
+      b.value ||
+      b.text ||
+      ""
+    );
+
+    let c = null;
+
+    if (value.client_token) {
+      c = await env.DB.prepare(`
+        SELECT id,name,dni,points,qr_token,status
+        FROM customers
+        WHERE client_token=?
+      `).bind(value.client_token).first();
+    }
+
+    if (!c && value.qr_token) {
+      c = await env.DB.prepare(`
+        SELECT id,name,dni,points,qr_token,status
+        FROM customers
+        WHERE qr_token=? OR client_token=?
+      `).bind(
+        value.qr_token,
+        value.qr_token
+      ).first();
+    }
 
     if (!c || c.status !== "active") {
       return fail("QR inválido o cliente suspendido", 404, origin);
@@ -677,7 +765,7 @@ async function handle(req, env) {
     }, 200, origin);
   }
 
-  /* PREMIOS PARA VENDEDORES */
+  /* PREMIOS PARA VENTAS */
 
   if (path === "/api/seller/products" && req.method === "GET") {
     const r = await getProducts(env);
@@ -849,7 +937,7 @@ async function handle(req, env) {
 }
 
 /* =========================================
-   WORKER
+   WORKER PRINCIPAL
 ========================================= */
 
 export default {
