@@ -945,11 +945,11 @@ export default {
     try {
       return await handle(request, env);
     } catch (e) {
+      console.error("ERROR REAL DEL WORKER:", e);
+
       return json({
         error: "Error interno del servidor",
-        detail: env.ENVIRONMENT === "development"
-          ? String(e)
-          : undefined
+        detail: String(e)
       }, 500, originFor(request, env));
     }
   }
