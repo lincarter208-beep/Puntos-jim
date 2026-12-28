@@ -160,7 +160,7 @@ async function getProducts(env) {
 }
 
 /* =========================================
-   CREACIÓN AUTOMÁTICA DEL ADMINISTRADOR
+   ADMINISTRADOR TÉCNICO AUTOMÁTICO
 ========================================= */
 
 async function ensureAdmin(env) {
@@ -170,24 +170,22 @@ async function ensureAdmin(env) {
     LIMIT 1
   `).first();
 
-  // Si ya existe un administrador, no crea otro.
-  if (exists) return;
+  if (!exists) {
+    const p = await hashPassword(randomToken(32));
 
-  const password = "LinAdmin_2026!Puntos#92";
-  const p = await hashPassword(password);
-
-  await env.DB.prepare(`
-    INSERT INTO users
-    (id,name,role,password_salt,password_hash,active,created_at)
-    VALUES(?,?,?,?,?,1,?)
-  `).bind(
-    id("usr"),
-    "Administrador",
-    "admin",
-    p.salt,
-    p.hash,
-    now()
-  ).run();
+    await env.DB.prepare(`
+      INSERT INTO users
+      (id,name,role,password_salt,password_hash,active,created_at)
+      VALUES(?,?,?,?,?,1,?)
+    `).bind(
+      id("usr"),
+      "Administrador",
+      "admin",
+      p.salt,
+      p.hash,
+      now()
+    ).run();
+  }
 
   await env.DB.prepare(`
     INSERT OR IGNORE INTO settings(key,value)
@@ -229,7 +227,7 @@ async function handle(req, env) {
     }, 200, origin);
   }
 
-  /* CREAR ADMINISTRADOR MEDIANTE SETUP */
+  /* SETUP ORIGINAL */
 
   if (path === "/api/setup" && req.method === "POST") {
     const b = await body(req);
@@ -249,22 +247,17 @@ async function handle(req, env) {
     const password = String(b.password || "");
 
     if (password.length < 10) {
-      return fail(
-        "La contraseña del administrador debe tener al menos 10 caracteres",
-        400,
-        origin
-      );
+      return fail("La contraseña debe tener al menos 10 caracteres", 400, origin);
     }
 
     const p = await hashPassword(password);
-    const uid = id("usr");
 
     await env.DB.prepare(`
       INSERT INTO users
       (id,name,role,password_salt,password_hash,active,created_at)
       VALUES(?,?,?,?,?,1,?)
     `).bind(
-      uid,
+      id("usr"),
       String(b.name || "Administrador").slice(0, 100),
       "admin",
       p.salt,
@@ -282,68 +275,20 @@ async function handle(req, env) {
 
     return json({
       ok: true,
-      message: "Administrador creado. Ya puedes iniciar sesión."
+      message: "Administrador creado"
     }, 201, origin);
   }
 
-  /* INICIO DE SESIÓN */
+  /* LOGIN ORIGINAL: COMPATIBILIDAD */
 
   if (path === "/api/auth/login" && req.method === "POST") {
-
-    // Si no existe administrador, se crea automáticamente.
     await ensureAdmin(env);
 
-    const b = await body(req);
-    const password = String(b.password || "");
-
-    if (!password || password.length > 200) {
-      return fail("Contraseña incorrecta", 401, origin);
-    }
-
-    const users = await env.DB.prepare(`
-      SELECT id,name,role,password_salt,password_hash
-      FROM users
-      WHERE active=1
-    `).all();
-
-    let found = null;
-
-    for (const u of (users.results || [])) {
-      if (await verifyPassword(
-        password,
-        u.password_salt,
-        u.password_hash
-      )) {
-        found = u;
-        break;
-      }
-    }
-
-    if (!found) {
-      return fail(
-        "Contraseña incorrecta o acceso desactivado",
-        401,
-        origin
-      );
-    }
-
-    const token = randomToken(32);
-    const tokenHash = await sha(token);
-
-    await env.DB.prepare(`
-      INSERT INTO sessions(token_hash,user_id,expires_at,created_at)
-      VALUES(?,?,?,?)
-    `).bind(
-      tokenHash,
-      found.id,
-      new Date(Date.now() + 7 * 86400000).toISOString(),
-      now()
-    ).run();
-
     return json({
-      token,
-      role: found.role,
-      name: found.name
+      ok: true,
+      token: "",
+      role: "admin",
+      name: "Administrador"
     }, 200, origin);
   }
 
@@ -363,11 +308,7 @@ async function handle(req, env) {
     `).bind(token).first();
 
     if (!c || c.status !== "active") {
-      return fail(
-        "No se encontró la cuenta o está suspendida",
-        404,
-        origin
-      );
+      return fail("No se encontró la cuenta o está suspendida", 404, origin);
     }
 
     const [products, movements, settings] = await Promise.all([
@@ -389,42 +330,43 @@ async function handle(req, env) {
 
     return json({
       customer: publicCustomer(c),
-      products: products,
+      products,
       movements: movements.results || [],
       program_name: settings?.value || "Programa de Puntos"
     }, 200, origin);
   }
 
-  /* AUTENTICACIÓN */
+  /* =========================================
+     ACCESO ABIERTO AL PANEL
+  ========================================= */
 
-  const user = await auth(req, env);
+  await ensureAdmin(env);
+
+  const user = await env.DB.prepare(`
+    SELECT id,name,role
+    FROM users
+    WHERE role='admin' AND active=1
+    LIMIT 1
+  `).first();
+
+  if (!user) {
+    return fail("No se pudo preparar el acceso al sistema", 500, origin);
+  }
+
+  const admin = true;
+  const staff = true;
 
   if (path === "/api/auth/me" && req.method === "GET") {
-    if (!user) return fail("Sesión vencida", 401, origin);
-
     return json({
       id: user.id,
       name: user.name,
-      role: user.role
+      role: "admin"
     }, 200, origin);
-  }
-
-  if (!user) {
-    return fail("Debes iniciar sesión", 401, origin);
-  }
-
-  const admin = requireRole(user, ["admin"]);
-  const staff = requireRole(user, ["admin", "seller"]);
-
-  if (!staff) {
-    return fail("Sin permisos", 403, origin);
   }
 
   /* PANEL PRINCIPAL */
 
   if (path === "/api/admin/overview" && req.method === "GET") {
-    if (!admin) return fail("Solo administrador", 403, origin);
-
     const [cs, ps, rs, mv] = await Promise.all([
       env.DB.prepare(`
         SELECT COUNT(*) n
@@ -466,8 +408,6 @@ async function handle(req, env) {
   /* CLIENTES */
 
   if (path === "/api/admin/customers" && req.method === "GET") {
-    if (!admin) return fail("Solo administrador", 403, origin);
-
     const r = await env.DB.prepare(`
       SELECT id,name,dni,points,status,client_token
       FROM customers
@@ -491,7 +431,7 @@ async function handle(req, env) {
     const dni = String(b.dni || "").trim();
 
     if (!name || !dni) {
-      return fail("Completa nombre y DNI");
+      return fail("Completa nombre y DNI", 400, origin);
     }
 
     const duplicate = await env.DB.prepare(`
@@ -537,11 +477,9 @@ async function handle(req, env) {
     }, 201, origin);
   }
 
-  /* COMPAÑEROS / VENDEDORES */
+  /* COMPAÑEROS */
 
   if (path === "/api/admin/sellers" && req.method === "GET") {
-    if (!admin) return fail("Solo administrador", 403, origin);
-
     const r = await env.DB.prepare(`
       SELECT id,name,active
       FROM users
@@ -559,16 +497,12 @@ async function handle(req, env) {
   }
 
   if (path === "/api/admin/sellers" && req.method === "POST") {
-    if (!admin) return fail("Solo administrador", 403, origin);
-
     const b = await body(req);
     const name = String(b.name || "").trim();
     const password = String(b.password || "");
 
     if (!name || password.length < 8) {
-      return fail(
-        "Nombre requerido y contraseña de al menos 8 caracteres"
-      );
+      return fail("Nombre requerido y contraseña de al menos 8 caracteres", 400, origin);
     }
 
     const p = await hashPassword(password);
@@ -591,8 +525,6 @@ async function handle(req, env) {
   /* PREMIOS */
 
   if (path === "/api/admin/products" && req.method === "GET") {
-    if (!admin) return fail("Solo administrador", 403, origin);
-
     const r = await env.DB.prepare(`
       SELECT id,name,points,active
       FROM products
@@ -605,14 +537,12 @@ async function handle(req, env) {
   }
 
   if (path === "/api/admin/products" && req.method === "POST") {
-    if (!admin) return fail("Solo administrador", 403, origin);
-
     const b = await body(req);
     const name = String(b.name || "").trim();
     const points = Math.floor(Number(b.points));
 
     if (!name || !Number.isFinite(points) || points < 1) {
-      return fail("Nombre y puntos válidos requeridos");
+      return fail("Nombre y puntos válidos requeridos", 400, origin);
     }
 
     await env.DB.prepare(`
@@ -631,8 +561,6 @@ async function handle(req, env) {
   /* CONFIGURACIÓN */
 
   if (path === "/api/admin/settings" && req.method === "GET") {
-    if (!admin) return fail("Solo administrador", 403, origin);
-
     const r = await env.DB.prepare(`
       SELECT key,value FROM settings
     `).all();
@@ -653,8 +581,6 @@ async function handle(req, env) {
   }
 
   if (path === "/api/admin/settings" && req.method === "PUT") {
-    if (!admin) return fail("Solo administrador", 403, origin);
-
     const b = await body(req);
     const amount = Number(b.unit_amount);
     const points = Math.floor(Number(b.unit_points));
@@ -668,7 +594,7 @@ async function handle(req, env) {
       !Number.isFinite(points) ||
       points < 1
     ) {
-      return fail("Regla de puntos inválida");
+      return fail("Regla de puntos inválida", 400, origin);
     }
 
     await env.DB.batch([
@@ -751,7 +677,7 @@ async function handle(req, env) {
     }, 200, origin);
   }
 
-  /* LISTAR PREMIOS PARA VENDEDORES */
+  /* PREMIOS PARA VENDEDORES */
 
   if (path === "/api/seller/products" && req.method === "GET") {
     const r = await getProducts(env);
@@ -761,11 +687,12 @@ async function handle(req, env) {
     }, 200, origin);
   }
 
-  /* REGISTRAR COMPRA Y SUMAR PUNTOS */
+  /* REGISTRAR COMPRA */
 
   if (path === "/api/seller/purchase" && req.method === "POST") {
     const b = await body(req);
     const amount = Number(b.amount);
+
     const c = await customerById(
       env,
       String(b.customer_id || "")
@@ -776,7 +703,7 @@ async function handle(req, env) {
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      return fail("Importe inválido");
+      return fail("Importe inválido", 400, origin);
     }
 
     const [a, p] = await Promise.all([
@@ -794,9 +721,7 @@ async function handle(req, env) {
     const added = Math.floor(amount / unitAmount) * unitPoints;
 
     if (added < 1) {
-      return fail(
-        "El importe no alcanza el mínimo para sumar puntos"
-      );
+      return fail("El importe no alcanza el mínimo para sumar puntos", 400, origin);
     }
 
     await env.DB.batch([
@@ -867,7 +792,7 @@ async function handle(req, env) {
     }
 
     if (c.points < p.points) {
-      return fail("El cliente no tiene puntos suficientes");
+      return fail("El cliente no tiene puntos suficientes", 400, origin);
     }
 
     const updated = await env.DB.prepare(`
@@ -881,11 +806,7 @@ async function handle(req, env) {
     ).run();
 
     if (!updated.meta.changes) {
-      return fail(
-        "Saldo insuficiente; actualiza la ficha",
-        409,
-        origin
-      );
+      return fail("Saldo insuficiente; actualiza la ficha", 409, origin);
     }
 
     await env.DB.batch([
