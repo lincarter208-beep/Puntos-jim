@@ -6,8 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#245a9b">
 <title>Programa de Puntos</title>
+
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
 :root{--blue:#245a9b;--blue2:#397fc1;--light:#eaf2fb;--line:#9eb6d1;--ink:#182b42;--muted:#60748b;--white:#fff;--green:#287a43;--red:#a52e35}
@@ -48,6 +49,7 @@ p{line-height:1.45}
 .tabscreen{padding:13px}
 #reader{max-width:420px;margin:10px auto}
 .qr{background:white;padding:10px;display:inline-block;border:1px solid #9eb1c6}
+.qr img,.qr canvas{display:block;max-width:100%;height:auto;margin:auto}
 table{border-collapse:collapse;width:100%;background:white}
 th,td{text-align:left;padding:8px;border:1px solid #b7c8d9;font-size:12px}
 th{background:#dce8f4}
@@ -198,7 +200,6 @@ footer{text-align:center;color:#5b7189;font-size:11px;padding:12px}
      <strong id="clientPoints">0</strong>
     </div>
 
-    <!-- NUEVO: QR PERSONAL -->
     <div class="panel client-qr-panel">
      <div class="panel-title">MI CÓDIGO QR PERSONAL</div>
      <div class="pad">
@@ -251,12 +252,16 @@ function apiBase(){
 
 async function request(path,method="GET",data=null){
  const base=apiBase();
+
  if(!/^https:\/\/[a-z0-9.-]+$/i.test(base)){
   throw new Error("La dirección de API no es válida.");
  }
 
  const opt={
-  method,mode:"cors",credentials:"omit",cache:"no-store"
+  method,
+  mode:"cors",
+  credentials:"omit",
+  cache:"no-store"
  };
 
  if(data!==null){
@@ -297,9 +302,12 @@ async function checkApi(){
 
  try{
   const r=await request("/api/health");
+
   if(!r.ok)throw new Error("La API no confirmó el estado.");
+
   localStorage.setItem("lin_points_api",API);
   showMessage("loginMsg","Conexión correcta: "+(r.service||"API activa"));
+
  }catch(e){
   showMessage("loginMsg",e.message,true);
  }
@@ -317,6 +325,7 @@ async function enter(){
 
  try{
   const r=await request("/api/health");
+
   if(!r.ok)throw new Error("La API no está disponible.");
 
   localStorage.setItem("lin_points_api",API);
@@ -328,8 +337,10 @@ async function enter(){
   $("password").value="";
 
   await loadHome();
+
  }catch(e){
   showMessage("loginMsg",e.message,true);
+
  }finally{
   $("enterBtn").disabled=false;
  }
@@ -347,11 +358,15 @@ function screen(name){
  ["home","customers","prizes","history"].forEach(id=>{
   $(id).classList.toggle("hidden",id!==name);
  });
+
  stopScanner();
 }
 
 async function loadHome(){
- await Promise.allSettled([loadCustomersCount(),loadPrizesCount()]);
+ await Promise.allSettled([
+  loadCustomersCount(),
+  loadPrizesCount()
+ ]);
 }
 
 async function loadCustomersCount(){
@@ -372,6 +387,42 @@ async function loadPrizesCount(){
  }catch{
   $("countPrizes").textContent="—";
  }
+}
+
+/* GENERADOR QR COMPATIBLE CON QRCode.js */
+function createQR(container,value,width){
+ container.innerHTML="";
+
+ if(typeof QRCode!=="function"){
+  throw new Error("No se pudo cargar la biblioteca QR. Comprueba tu conexión a Internet.");
+ }
+
+ if(!value){
+  throw new Error("No hay información para generar el QR.");
+ }
+
+ new QRCode(container,{
+  text:String(value),
+  width:width,
+  height:width,
+  colorDark:"#000000",
+  colorLight:"#ffffff",
+  correctLevel:QRCode.CorrectLevel.H
+ });
+
+ const canvas=container.querySelector("canvas");
+
+ if(canvas){
+  return canvas;
+ }
+
+ const img=container.querySelector("img");
+
+ if(img){
+  return img;
+ }
+
+ throw new Error("La biblioteca no pudo crear la imagen QR.");
 }
 
 async function createCustomer(){
@@ -400,10 +451,8 @@ async function createCustomer(){
    '<button class="gray" onclick="copyValue(\''+encodeURIComponent(link)+'\')">Copiar enlace</button>':'')+
    '<div id="newQr" class="qr" style="margin-top:8px"></div></div>';
 
-  if(qrValue&&window.QRCode){
-   const canvas=document.createElement("canvas");
-   await QRCode.toCanvas(canvas,qrValue,{width:170,margin:1});
-   $("newQr").appendChild(canvas);
+  if(qrValue){
+   createQR($("newQr"),qrValue,170);
   }
 
   $("newName").value="";
@@ -426,6 +475,7 @@ async function loadCustomers(){
 
   $("customerList").innerHTML=a.map(c=>{
    const link=c.client_url||"";
+
    return '<div class="item"><div><b>'+esc(c.name)+'</b><small>DNI: '+esc(c.dni)+' · '+esc(c.points??c.balance??0)+' puntos</small></div>'+
     (link?'<button class="gray" onclick="copyValue(\''+encodeURIComponent(link)+'\')">Copiar QR/link</button>':'')+'</div>';
   }).join("")||'<div class="notice">Todavía no hay clientes.</div>';
@@ -447,10 +497,13 @@ async function createPrize(){
 
  try{
   await request("/api/admin/products","POST",{name,points});
+
   $("prizeName").value="";
   $("prizePoints").value="";
+
   await loadPrizes();
   toast("Premio guardado.");
+
  }catch(e){
   toast(e.message);
  }
@@ -466,6 +519,7 @@ async function loadPrizes(){
   ).join("")||'<div class="notice">No hay premios cargados.</div>';
 
   $("countPrizes").textContent=productsCache.length;
+
  }catch(e){
   $("prizeList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>';
  }
@@ -481,6 +535,7 @@ async function searchCustomer(){
  try{
   const d=await request("/api/seller/search","POST",{dni});
   renderCustomer(d.customer||d);
+
  }catch(e){
   showMessage("saleMsg",e.message,true);
  }
@@ -488,8 +543,13 @@ async function searchCustomer(){
 
 async function startScanner(){
  try{
-  if(!window.Html5Qrcode)throw new Error("No se pudo cargar el lector QR.");
-  if(!scanner)scanner=new Html5Qrcode("reader");
+  if(!window.Html5Qrcode){
+   throw new Error("No se pudo cargar el lector QR.");
+  }
+
+  if(!scanner){
+   scanner=new Html5Qrcode("reader");
+  }
 
   await scanner.start(
    {facingMode:"environment"},
@@ -498,6 +558,7 @@ async function startScanner(){
     await stopScanner();
 
     let token=value;
+
     try{
      if(value.includes("token=")){
       token=new URL(value).searchParams.get("token")||value;
@@ -507,11 +568,13 @@ async function startScanner(){
     try{
      const d=await request("/api/seller/scan","POST",{qr_token:token});
      renderCustomer(d.customer||d);
+
     }catch(e){
      showMessage("saleMsg",e.message,true);
     }
    }
   );
+
  }catch(e){
   showMessage("saleMsg",e.message,true);
  }
@@ -520,7 +583,9 @@ async function startScanner(){
 async function stopScanner(){
  if(scanner){
   try{
-   if(scanner.isScanning)await scanner.stop();
+   if(scanner.isScanning){
+    await scanner.stop();
+   }
   }catch{}
  }
 }
@@ -552,7 +617,9 @@ function renderCustomer(c){
 async function purchase(){
  const amount=Number($("purchaseAmount").value);
 
- if(!amount||amount<=0)return toast("Ingresa un importe válido.");
+ if(!amount||amount<=0){
+  return toast("Ingresa un importe válido.");
+ }
 
  try{
   const d=await request("/api/seller/purchase","POST",{
@@ -571,8 +638,13 @@ async function purchase(){
 async function redeem(){
  const product_id=$("redeemSelect").value;
 
- if(!product_id)return toast("Selecciona un premio.");
- if(!confirm("¿Confirmas el canje?"))return;
+ if(!product_id){
+  return toast("Selecciona un premio.");
+ }
+
+ if(!confirm("¿Confirmas el canje?")){
+  return;
+ }
 
  try{
   await request("/api/seller/redeem","POST",{
@@ -593,7 +665,9 @@ async function refreshCustomer(){
   const d=await request("/api/seller/scan","POST",{
    qr_token:currentCustomer.qr_token||currentCustomer.client_token||currentCustomer.id
   });
+
   renderCustomer(d.customer||d);
+
  }catch(e){
   toast("Operación guardada. Para actualizar el saldo, vuelve a buscar al cliente.");
  }
@@ -641,16 +715,18 @@ function toast(msg){
 
  t.textContent=msg;
  t.classList.remove("hidden");
+
  clearTimeout(window.toastTimer);
  window.toastTimer=setTimeout(()=>t.classList.add("hidden"),3000);
 }
 
-// ========================================
-// QR PERSONAL DEL CLIENTE
-// ========================================
+/* ========================================
+   QR PERSONAL DEL CLIENTE
+======================================== */
 
 async function generateClientQR(token){
  const container=$("clientQR");
+
  container.innerHTML="";
  clientQRCanvas=null;
 
@@ -659,21 +735,30 @@ async function generateClientQR(token){
   throw new Error("La cuenta no tiene un código QR asignado.");
  }
 
- if(!window.QRCode||typeof QRCode.toCanvas!=="function"){
-  container.textContent="No se pudo cargar la biblioteca para generar el QR.";
-  throw new Error("No se pudo cargar la biblioteca para generar el QR.");
+ const qrImage=createQR(container,token,230);
+
+ if(qrImage.tagName==="CANVAS"){
+  clientQRCanvas=qrImage;
+ }else{
+  await new Promise((resolve,reject)=>{
+   if(qrImage.complete&&qrImage.naturalWidth>0){
+    resolve();
+    return;
+   }
+
+   qrImage.onload=resolve;
+   qrImage.onerror=()=>reject(new Error("No se pudo cargar la imagen QR."));
+  });
+
+  const canvas=document.createElement("canvas");
+  canvas.width=qrImage.naturalWidth;
+  canvas.height=qrImage.naturalHeight;
+
+  const context=canvas.getContext("2d");
+  context.drawImage(qrImage,0,0);
+
+  clientQRCanvas=canvas;
  }
-
- const canvas=document.createElement("canvas");
-
- await QRCode.toCanvas(canvas,String(token),{
-  width:230,
-  margin:2,
-  errorCorrectionLevel:"H"
- });
-
- container.appendChild(canvas);
- clientQRCanvas=canvas;
 }
 
 function downloadClientQR(){
@@ -684,19 +769,24 @@ function downloadClientQR(){
  const link=document.createElement("a");
  link.href=clientQRCanvas.toDataURL("image/png");
  link.download="mi-qr-programa-de-puntos.png";
+
  document.body.appendChild(link);
  link.click();
  link.remove();
 }
 
-// ========================================
-// CUENTA PERSONAL DEL CLIENTE
-// ========================================
+/* ========================================
+   CUENTA PERSONAL DEL CLIENTE
+======================================== */
 
 function formatClientDate(value){
  if(!value)return "";
+
  const date=new Date(value);
- if(Number.isNaN(date.getTime()))return String(value);
+
+ if(Number.isNaN(date.getTime())){
+  return String(value);
+ }
 
  return date.toLocaleString("es-AR",{
   dateStyle:"short",
@@ -728,11 +818,12 @@ async function loadClientAccount(){
   $("clientName").textContent="Hola, "+(customer.name||"Cliente");
   $("clientPoints").textContent=Number(customer.points||0);
 
-  // Generar QR usando el qr_token devuelto por el Worker.
+  // El QR personal utiliza el qr_token que devuelve el Worker.
   try{
    await generateClientQR(customer.qr_token);
   }catch(qrError){
    console.error("Error generando QR:",qrError);
+   $("clientQR").textContent="No se pudo generar el QR. Recarga la página para intentarlo nuevamente.";
   }
 
   const products=Array.isArray(data.products)?data.products:[];
@@ -770,14 +861,15 @@ async function loadClientAccount(){
   $("clientContent").classList.add("hidden");
   $("clientMessage").classList.remove("hidden");
   $("clientMessage").classList.add("error");
+
   $("clientMessage").textContent=
    "No pudimos cargar tu cuenta. Comprueba que el enlace sea correcto. "+error.message;
  }
 }
 
-// ========================================
-// INICIO DEL SISTEMA
-// ========================================
+/* ========================================
+   INICIO DEL SISTEMA
+======================================== */
 
 async function boot(){
  API=localStorage.getItem("lin_points_api")||DEFAULT_API;
@@ -796,6 +888,7 @@ async function boot(){
   $("app").classList.remove("hidden");
   $("exitBtn").classList.remove("hidden");
   await loadHome();
+
  }else{
   $("login").classList.remove("hidden");
   $("app").classList.add("hidden");
