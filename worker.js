@@ -43,7 +43,7 @@ async function hashPassword(password, salt = randomToken(16)) {
   const bits = await crypto.subtle.deriveBits({
     name: "PBKDF2",
     salt: enc.encode(salt),
-    iterations: 150000,
+    iterations: 100000,
     hash: "SHA-256"
   }, key, 256);
 
