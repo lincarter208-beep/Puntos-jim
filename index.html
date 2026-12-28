@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -20,7 +21,7 @@ main{max-width:1000px;margin:16px auto;padding:0 12px}
 .panel-title{padding:9px 12px;background:linear-gradient(#f5f9ff,#d7e5f4);border-bottom:1px solid #a9bfd8;font-weight:bold;color:#244b76}
 .pad{padding:13px}
 .nav{display:flex;flex-wrap:wrap;gap:5px;padding:8px;background:#d9e6f3;border-bottom:1px solid #a9bfd8}
-button{font: bold 13px Tahoma,Arial;cursor:pointer;border:1px solid #1b4b7c;border-radius:4px;padding:9px 13px;color:white;background:linear-gradient(#5794d0,#245a9b);text-shadow:0 1px #173d68;box-shadow:inset 0 1px #ffffff88,0 1px 2px #0002}
+button{font:bold 13px Tahoma,Arial;cursor:pointer;border:1px solid #1b4b7c;border-radius:4px;padding:9px 13px;color:white;background:linear-gradient(#5794d0,#245a9b);text-shadow:0 1px #173d68;box-shadow:inset 0 1px #ffffff88,0 1px 2px #0002}
 button:hover{filter:brightness(1.08)}
 button:disabled{opacity:.55;cursor:wait}
 button.gray{color:#263d57;text-shadow:none;border-color:#8ca4bf;background:linear-gradient(#fff,#d9e3ee)}
@@ -50,251 +51,683 @@ table{border-collapse:collapse;width:100%;background:white}
 th,td{text-align:left;padding:8px;border:1px solid #b7c8d9;font-size:12px}
 th{background:#dce8f4}
 footer{text-align:center;color:#5b7189;font-size:11px;padding:12px}
+.client-header{background:linear-gradient(#f5f9ff,#d7e5f4);border:1px solid #a9bfd8;padding:14px;border-radius:4px;margin-bottom:12px}
+.client-points{background:linear-gradient(#5794d0,#245a9b);color:white;text-align:center;padding:22px 12px;border-radius:5px;margin:12px 0}
+.client-points strong{display:block;font-size:38px;margin-top:5px}
+.client-product,.client-movement{background:white;border:1px solid #bdcddd;padding:11px;margin-bottom:7px;border-radius:3px}
+.client-product{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.client-movement small{display:block;color:#60748b;margin-top:5px}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.head{align-items:flex-start}.nav button{flex:1 1 42%}.row>*{min-width:100%}}
 </style>
 </head>
 <body>
 <header>
  <div class="head">
-  <div><div class="logo">★ PROGRAMA DE PUNTOS</div><div class="tag">Sistema sencillo de clientes y beneficios</div></div>
+  <div>
+   <div class="logo">★ PROGRAMA DE PUNTOS</div>
+   <div class="tag">Sistema sencillo de clientes y beneficios</div>
+  </div>
   <button id="exitBtn" class="gray hidden" type="button" onclick="logout()">Salir</button>
  </div>
 </header>
+
 <main>
- <section id="login" class="panel">
-  <div class="panel-title">Acceso al sistema</div>
-  <div class="pad">
-   <h1>Bienvenido</h1>
-   <p class="muted">Todos los compañeros utilizan la misma contraseña y trabajan sobre los mismos datos.</p>
-   <label>Contraseña compartida</label>
-   <input id="password" type="password" placeholder="Contraseña" autocomplete="current-password">
-   <label>Dirección de API</label>
-   <input id="apiInput" type="url" value="https://lin-programa-puntos.lincarter208.workers.dev" autocomplete="url">
-   <div class="row" style="margin-top:12px">
-    <button id="enterBtn" type="button" onclick="enter()">Ingresar</button>
-    <button class="gray" type="button" onclick="checkApi()">Probar conexión</button>
+
+<section id="login" class="panel">
+ <div class="panel-title">Acceso al sistema</div>
+ <div class="pad">
+  <h1>Bienvenido</h1>
+  <p class="muted">Todos los compañeros utilizan la misma contraseña y trabajan sobre los mismos datos.</p>
+  <label>Contraseña compartida</label>
+  <input id="password" type="password" placeholder="Contraseña" autocomplete="current-password">
+  <label>Dirección de API</label>
+  <input id="apiInput" type="url" value="https://lin-programa-puntos.lincarter208.workers.dev" autocomplete="url">
+  <div class="row" style="margin-top:12px">
+   <button id="enterBtn" type="button" onclick="enter()">Ingresar</button>
+   <button class="gray" type="button" onclick="checkApi()">Probar conexión</button>
+  </div>
+  <div id="loginMsg"></div>
+  <p class="muted">La contraseña inicial es 1234. Puedes cambiarla en LOCAL_PASSWORD dentro de este archivo.</p>
+ </div>
+</section>
+
+<section id="app" class="panel hidden">
+ <div class="panel-title" id="programTitle">Panel de trabajo</div>
+ <nav class="nav">
+  <button type="button" onclick="screen('home')">Inicio / Ventas</button>
+  <button type="button" onclick="screen('customers');loadCustomers()">Clientes</button>
+  <button type="button" onclick="screen('prizes');loadPrizes()">Premios</button>
+  <button type="button" onclick="screen('history');loadMovements()">Movimientos</button>
+ </nav>
+
+ <section id="home" class="tabscreen">
+  <h1>Atender cliente</h1>
+  <p class="muted">Busca por DNI o escanea el QR del cliente. Después registra su compra o canje.</p>
+  <div class="row">
+   <div>
+    <label>Buscar por DNI</label>
+    <input id="dniSearch" inputmode="numeric" placeholder="Escribe el DNI">
    </div>
-   <div id="loginMsg"></div>
-   <p class="muted">La contraseña inicial es 1234. Puedes cambiarla en la constante LOCAL_PASSWORD dentro de este archivo.</p>
+   <div style="flex:0 0 auto;align-self:end">
+    <button type="button" onclick="searchCustomer()">Buscar</button>
+   </div>
+  </div>
+  <div class="row" style="margin-top:9px">
+   <button type="button" class="gray" onclick="startScanner()">Abrir escáner QR</button>
+   <button type="button" class="gray" onclick="stopScanner()">Cerrar cámara</button>
+  </div>
+  <div id="reader"></div>
+  <div id="saleMsg"></div>
+  <div id="customerCard" class="panel hidden" style="margin-top:12px">
+   <div class="panel-title">Ficha del cliente</div>
+   <div class="pad" id="customerInfo"></div>
+  </div>
+  <div class="grid" style="margin-top:12px">
+   <div class="stat">Clientes registrados<b id="countCustomers">—</b></div>
+   <div class="stat">Premios disponibles<b id="countPrizes">—</b></div>
   </div>
  </section>
 
- <section id="app" class="panel hidden">
-  <div class="panel-title" id="programTitle">Panel de trabajo</div>
-  <nav class="nav">
-   <button type="button" onclick="screen('home')">Inicio / Ventas</button>
-   <button type="button" onclick="screen('customers');loadCustomers()">Clientes</button>
-   <button type="button" onclick="screen('prizes');loadPrizes()">Premios</button>
-   <button type="button" onclick="screen('history');loadMovements()">Movimientos</button>
-  </nav>
-
-  <section id="home" class="tabscreen">
-   <h1>Atender cliente</h1>
-   <p class="muted">Busca por DNI o escanea el QR del cliente. Después registra su compra o canje.</p>
-   <div class="row">
-    <div><label>Buscar por DNI</label><input id="dniSearch" inputmode="numeric" placeholder="Escribe el DNI"></div>
-    <div style="flex:0 0 auto;align-self:end"><button type="button" onclick="searchCustomer()">Buscar</button></div>
+ <section id="customers" class="tabscreen hidden">
+  <h1>Clientes</h1>
+  <div class="panel">
+   <div class="panel-title">Registrar cliente nuevo</div>
+   <div class="pad">
+    <label>Nombre completo</label>
+    <input id="newName" maxlength="120" placeholder="Nombre y apellido">
+    <label>DNI</label>
+    <input id="newDni" maxlength="20" inputmode="numeric" placeholder="Documento">
+    <button style="margin-top:11px" type="button" onclick="createCustomer()">Crear cliente y generar QR</button>
+    <div id="createdMsg"></div>
    </div>
-   <div class="row" style="margin-top:9px">
-    <button type="button" class="gray" onclick="startScanner()">Abrir escáner QR</button>
-    <button type="button" class="gray" onclick="stopScanner()">Cerrar cámara</button>
-   </div>
-   <div id="reader"></div><div id="saleMsg"></div>
-   <div id="customerCard" class="panel hidden" style="margin-top:12px">
-    <div class="panel-title">Ficha del cliente</div>
-    <div class="pad" id="customerInfo"></div>
-   </div>
-   <div class="grid" style="margin-top:12px">
-    <div class="stat">Clientes registrados<b id="countCustomers">—</b></div>
-    <div class="stat">Premios disponibles<b id="countPrizes">—</b></div>
-   </div>
-  </section>
-
-  <section id="customers" class="tabscreen hidden">
-   <h1>Clientes</h1>
-   <div class="panel">
-    <div class="panel-title">Registrar cliente nuevo</div>
-    <div class="pad">
-     <label>Nombre completo</label><input id="newName" maxlength="120" placeholder="Nombre y apellido">
-     <label>DNI</label><input id="newDni" maxlength="20" inputmode="numeric" placeholder="Documento">
-     <button style="margin-top:11px" type="button" onclick="createCustomer()">Crear cliente y generar QR</button>
-     <div id="createdMsg"></div>
-    </div>
-   </div>
-   <h2>Clientes registrados</h2>
-   <div id="customerList" class="list">Pulsa actualizar para ver los clientes.</div>
-   <button class="gray" style="margin-top:10px" onclick="loadCustomers()">Actualizar lista</button>
-  </section>
-
-  <section id="prizes" class="tabscreen hidden">
-   <h1>Premios</h1>
-   <div class="panel">
-    <div class="panel-title">Agregar un premio</div>
-    <div class="pad">
-     <label>Nombre del premio</label><input id="prizeName" maxlength="100" placeholder="Ej. Descuento">
-     <label>Puntos necesarios</label><input id="prizePoints" type="number" min="1" step="1" placeholder="Ej. 100">
-     <button style="margin-top:11px" onclick="createPrize()">Guardar premio</button>
-    </div>
-   </div>
-   <div id="prizeList" class="list"></div>
-  </section>
-
-  <section id="history" class="tabscreen hidden">
-   <h1>Últimos movimientos</h1>
-   <div id="movementList" class="list">Cargando movimientos…</div>
-   <button class="gray" style="margin-top:10px" onclick="loadMovements()">Actualizar</button>
-  </section>
+  </div>
+  <h2>Clientes registrados</h2>
+  <div id="customerList" class="list">Pulsa actualizar para ver los clientes.</div>
+  <button class="gray" style="margin-top:10px" onclick="loadCustomers()">Actualizar lista</button>
  </section>
- <footer>Programa de Puntos · Uso interno de la compañía</footer>
+
+ <section id="prizes" class="tabscreen hidden">
+  <h1>Premios</h1>
+  <div class="panel">
+   <div class="panel-title">Agregar un premio</div>
+   <div class="pad">
+    <label>Nombre del premio</label>
+    <input id="prizeName" maxlength="100" placeholder="Ej. Descuento">
+    <label>Puntos necesarios</label>
+    <input id="prizePoints" type="number" min="1" step="1" placeholder="Ej. 100">
+    <button style="margin-top:11px" onclick="createPrize()">Guardar premio</button>
+   </div>
+  </div>
+  <div id="prizeList" class="list"></div>
+ </section>
+
+ <section id="history" class="tabscreen hidden">
+  <h1>Últimos movimientos</h1>
+  <div id="movementList" class="list">Cargando movimientos…</div>
+  <button class="gray" style="margin-top:10px" onclick="loadMovements()">Actualizar</button>
+ </section>
+</section>
+
+<!-- CUENTA PERSONAL DEL CLIENTE -->
+<section id="clientView" class="hidden">
+ <div class="panel">
+  <div class="panel-title">★ MI CUENTA DE PUNTOS</div>
+  <div class="pad">
+   <div id="clientMessage" class="notice">Cargando tu cuenta...</div>
+   <div id="clientContent" class="hidden">
+    <div class="client-header">
+     <h1 id="clientName">Hola</h1>
+     <p class="muted">Esta es tu cuenta personal del programa de puntos.</p>
+    </div>
+    <div class="client-points">
+     <span>PUNTOS ACUMULADOS</span>
+     <strong id="clientPoints">0</strong>
+    </div>
+    <h2>Premios disponibles</h2>
+    <div id="clientProducts"></div>
+    <h2 style="margin-top:18px">Tu historial</h2>
+    <div id="clientMovements"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer id="pageFooter">Programa de Puntos · Uso interno de la compañía</footer>
 </main>
+
 <script>
 "use strict";
+
 const LOCAL_PASSWORD = "1234";
 const DEFAULT_API = "https://lin-programa-puntos.lincarter208.workers.dev";
 const $ = id => document.getElementById(id);
+
 let API = localStorage.getItem("lin_points_api") || DEFAULT_API;
 let currentCustomer = null;
 let scanner = null;
 let productsCache = [];
 
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function showMessage(id,msg,error=false){$(id).innerHTML='<div class="notice '+(error?'error':'')+'">'+esc(msg)+'</div>';}
-function apiBase(){return String(API||"").trim().replace(/\/+$/,"");}
+const CLIENT_TOKEN = new URLSearchParams(location.search).get("token");
+
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function showMessage(id,msg,error=false){
+ $(id).innerHTML='<div class="notice '+(error?'error':'')+'">'+esc(msg)+'</div>';
+}
+
+function apiBase(){
+ return String(API||"").trim().replace(/\/+$/,"");
+}
+
 async function request(path,method="GET",data=null){
  const base=apiBase();
- if(!/^https:\/\/[a-z0-9.-]+$/i.test(base)) throw new Error("La dirección de API no es válida.");
- const opt={method,mode:"cors",credentials:"omit",cache:"no-store"};
- if(data!==null){opt.headers={"Content-Type":"application/json"};opt.body=JSON.stringify(data);}
+ if(!/^https:\/\/[a-z0-9.-]+$/i.test(base)){
+  throw new Error("La dirección de API no es válida.");
+ }
+
+ const opt={
+  method,mode:"cors",credentials:"omit",cache:"no-store"
+ };
+
+ if(data!==null){
+  opt.headers={"Content-Type":"application/json"};
+  opt.body=JSON.stringify(data);
+ }
+
  let response;
- try{response=await fetch(base+path,opt);}
- catch(e){throw new Error("No se pudo conectar. Comprueba CORS del Worker y que SITE_ORIGIN sea https://lincarter208-beep.github.io");}
- const raw=await response.text();let result={};
- try{result=raw?JSON.parse(raw):{};}catch{throw new Error("El Worker respondió algo que no es JSON: "+raw.slice(0,120));}
- if(!response.ok)throw new Error(result.error||result.message||("Error HTTP "+response.status));
- if(result.ok===false)throw new Error(result.error||result.message||"La operación no se pudo completar.");
+
+ try{
+  response=await fetch(base+path,opt);
+ }catch(e){
+  throw new Error("No se pudo conectar. Comprueba CORS del Worker y que SITE_ORIGIN sea https://lincarter208-beep.github.io");
+ }
+
+ const raw=await response.text();
+ let result={};
+
+ try{
+  result=raw?JSON.parse(raw):{};
+ }catch{
+  throw new Error("El Worker respondió algo que no es JSON: "+raw.slice(0,120));
+ }
+
+ if(!response.ok){
+  throw new Error(result.error||result.message||("Error HTTP "+response.status));
+ }
+
+ if(result.ok===false){
+  throw new Error(result.error||result.message||"La operación no se pudo completar.");
+ }
+
  return result;
 }
+
 async function checkApi(){
  API=String($("apiInput").value||DEFAULT_API).trim().replace(/\/+$/,"");
- try{const r=await request("/api/health");if(!r.ok)throw new Error("La API no confirmó el estado.");localStorage.setItem("lin_points_api",API);showMessage("loginMsg","Conexión correcta: "+(r.service||"API activa"));}
- catch(e){showMessage("loginMsg",e.message,true);}
+
+ try{
+  const r=await request("/api/health");
+  if(!r.ok)throw new Error("La API no confirmó el estado.");
+  localStorage.setItem("lin_points_api",API);
+  showMessage("loginMsg","Conexión correcta: "+(r.service||"API activa"));
+ }catch(e){
+  showMessage("loginMsg",e.message,true);
+ }
 }
+
 async function enter(){
  API=String($("apiInput").value||DEFAULT_API).trim().replace(/\/+$/,"");
- if($("password").value!==LOCAL_PASSWORD){showMessage("loginMsg","Contraseña incorrecta.",true);return;}
+
+ if($("password").value!==LOCAL_PASSWORD){
+  showMessage("loginMsg","Contraseña incorrecta.",true);
+  return;
+ }
+
  $("enterBtn").disabled=true;
+
  try{
   const r=await request("/api/health");
   if(!r.ok)throw new Error("La API no está disponible.");
+
   localStorage.setItem("lin_points_api",API);
   sessionStorage.setItem("lin_points_open","1");
-  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("exitBtn").classList.remove("hidden");
+
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("exitBtn").classList.remove("hidden");
   $("password").value="";
+
   await loadHome();
- }catch(e){showMessage("loginMsg",e.message,true);}
- finally{$("enterBtn").disabled=false;}
+ }catch(e){
+  showMessage("loginMsg",e.message,true);
+ }finally{
+  $("enterBtn").disabled=false;
+ }
 }
-function logout(){stopScanner();sessionStorage.removeItem("lin_points_open");$("app").classList.add("hidden");$("login").classList.remove("hidden");$("exitBtn").classList.add("hidden");}
-function screen(name){["home","customers","prizes","history"].forEach(id=>$(id).classList.toggle("hidden",id!==name));stopScanner();}
-async function loadHome(){await Promise.allSettled([loadCustomersCount(),loadPrizesCount()]);}
-async function loadCustomersCount(){try{let d=await request("/api/admin/customers");let a=Array.isArray(d)?d:(d.customers||d.items||[]);$("countCustomers").textContent=a.length;}catch{$("countCustomers").textContent="—";}}
-async function loadPrizesCount(){try{let d=await request("/api/admin/products");productsCache=Array.isArray(d)?d:(d.products||d.items||[]);$("countPrizes").textContent=productsCache.length;}catch{$("countPrizes").textContent="—";}}
+
+function logout(){
+ stopScanner();
+ sessionStorage.removeItem("lin_points_open");
+ $("app").classList.add("hidden");
+ $("login").classList.remove("hidden");
+ $("exitBtn").classList.add("hidden");
+}
+
+function screen(name){
+ ["home","customers","prizes","history"].forEach(id=>{
+  $(id).classList.toggle("hidden",id!==name);
+ });
+ stopScanner();
+}
+
+async function loadHome(){
+ await Promise.allSettled([loadCustomersCount(),loadPrizesCount()]);
+}
+
+async function loadCustomersCount(){
+ try{
+  let d=await request("/api/admin/customers");
+  let a=Array.isArray(d)?d:(d.customers||d.items||[]);
+  $("countCustomers").textContent=a.length;
+ }catch{
+  $("countCustomers").textContent="—";
+ }
+}
+
+async function loadPrizesCount(){
+ try{
+  let d=await request("/api/admin/products");
+  productsCache=Array.isArray(d)?d:(d.products||d.items||[]);
+  $("countPrizes").textContent=productsCache.length;
+ }catch{
+  $("countPrizes").textContent="—";
+ }
+}
+
 async function createCustomer(){
- const name=$("newName").value.trim(),dni=$("newDni").value.trim();
- if(!name||!dni)return showMessage("createdMsg","Completa nombre y DNI.",true);
+ const name=$("newName").value.trim();
+ const dni=$("newDni").value.trim();
+
+ if(!name||!dni){
+  return showMessage("createdMsg","Completa nombre y DNI.",true);
+ }
+
  try{
   const d=await request("/api/admin/customers","POST",{name,dni});
   const c=d.customer||d;
+
   let link=d.client_url||d.url||c.client_url;
-  if(!link&&c.client_token)link=location.origin+location.pathname+"?token="+encodeURIComponent(c.client_token);
+
+  if(!link&&c.client_token){
+   link=location.origin+location.pathname+"?token="+encodeURIComponent(c.client_token);
+  }
+
   let qrValue=link||c.qr_token||c.client_token||"";
-  $("createdMsg").innerHTML='<div class="notice"><b>Cliente creado correctamente.</b>'+(link?'<p style="word-break:break-all">'+esc(link)+'</p><button class="gray" onclick="copyValue(\''+encodeURIComponent(link)+'\')">Copiar enlace</button>':'')+'<div id="newQr" class="qr" style="margin-top:8px"></div></div>';
-  if(qrValue&&window.QRCode){const canvas=document.createElement("canvas");await QRCode.toCanvas(canvas,qrValue,{width:170,margin:1});$("newQr").appendChild(canvas);}
-  $("newName").value="";$("newDni").value="";
-  await loadCustomers();await loadCustomersCount();
- }catch(e){showMessage("createdMsg",e.message,true);}
+
+  $("createdMsg").innerHTML=
+   '<div class="notice"><b>Cliente creado correctamente.</b>'+
+   (link?'<p style="word-break:break-all">'+esc(link)+'</p>'+
+   '<button class="gray" onclick="copyValue(\''+encodeURIComponent(link)+'\')">Copiar enlace</button>':'')+
+   '<div id="newQr" class="qr" style="margin-top:8px"></div></div>';
+
+  if(qrValue&&window.QRCode){
+   const canvas=document.createElement("canvas");
+   await QRCode.toCanvas(canvas,qrValue,{width:170,margin:1});
+   $("newQr").appendChild(canvas);
+  }
+
+  $("newName").value="";
+  $("newDni").value="";
+
+  await loadCustomers();
+  await loadCustomersCount();
+
+ }catch(e){
+  showMessage("createdMsg",e.message,true);
+ }
 }
+
 async function loadCustomers(){
  $("customerList").textContent="Cargando…";
+
  try{
-  const d=await request("/api/admin/customers");const a=Array.isArray(d)?d:(d.customers||d.items||[]);
+  const d=await request("/api/admin/customers");
+  const a=Array.isArray(d)?d:(d.customers||d.items||[]);
+
   $("customerList").innerHTML=a.map(c=>{
    const link=c.client_url||"";
    return '<div class="item"><div><b>'+esc(c.name)+'</b><small>DNI: '+esc(c.dni)+' · '+esc(c.points??c.balance??0)+' puntos</small></div>'+
     (link?'<button class="gray" onclick="copyValue(\''+encodeURIComponent(link)+'\')">Copiar QR/link</button>':'')+'</div>';
   }).join("")||'<div class="notice">Todavía no hay clientes.</div>';
+
   $("countCustomers").textContent=a.length;
- }catch(e){$("customerList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>';}
+
+ }catch(e){
+  $("customerList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>';
+ }
 }
+
 async function createPrize(){
- const name=$("prizeName").value.trim(),points=Number($("prizePoints").value);
- if(!name||!Number.isFinite(points)||points<=0)return toast("Completa el premio y sus puntos.");
- try{await request("/api/admin/products","POST",{name,points});$("prizeName").value="";$("prizePoints").value="";await loadPrizes();toast("Premio guardado.");}
- catch(e){toast(e.message);}
+ const name=$("prizeName").value.trim();
+ const points=Number($("prizePoints").value);
+
+ if(!name||!Number.isFinite(points)||points<=0){
+  return toast("Completa el premio y sus puntos.");
+ }
+
+ try{
+  await request("/api/admin/products","POST",{name,points});
+  $("prizeName").value="";
+  $("prizePoints").value="";
+  await loadPrizes();
+  toast("Premio guardado.");
+ }catch(e){
+  toast(e.message);
+ }
 }
+
 async function loadPrizes(){
- try{const d=await request("/api/admin/products");productsCache=Array.isArray(d)?d:(d.products||d.items||[]);
- $("prizeList").innerHTML=productsCache.map(p=>'<div class="item"><div><b>'+esc(p.name)+'</b><small>'+esc(p.points)+' puntos</small></div></div>').join("")||'<div class="notice">No hay premios cargados.</div>';
- $("countPrizes").textContent=productsCache.length;
- }catch(e){$("prizeList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>';}
+ try{
+  const d=await request("/api/admin/products");
+  productsCache=Array.isArray(d)?d:(d.products||d.items||[]);
+
+  $("prizeList").innerHTML=productsCache.map(p=>
+   '<div class="item"><div><b>'+esc(p.name)+'</b><small>'+esc(p.points)+' puntos</small></div></div>'
+  ).join("")||'<div class="notice">No hay premios cargados.</div>';
+
+  $("countPrizes").textContent=productsCache.length;
+ }catch(e){
+  $("prizeList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>';
+ }
 }
+
 async function searchCustomer(){
- const dni=$("dniSearch").value.trim();if(!dni)return showMessage("saleMsg","Escribe el DNI del cliente.",true);
- try{const d=await request("/api/seller/search","POST",{dni});renderCustomer(d.customer||d);}
- catch(e){showMessage("saleMsg",e.message,true);}
+ const dni=$("dniSearch").value.trim();
+
+ if(!dni){
+  return showMessage("saleMsg","Escribe el DNI del cliente.",true);
+ }
+
+ try{
+  const d=await request("/api/seller/search","POST",{dni});
+  renderCustomer(d.customer||d);
+ }catch(e){
+  showMessage("saleMsg",e.message,true);
+ }
 }
+
 async function startScanner(){
  try{
   if(!window.Html5Qrcode)throw new Error("No se pudo cargar el lector QR.");
   if(!scanner)scanner=new Html5Qrcode("reader");
-  await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:220,height:220}},async value=>{
-   await stopScanner();let token=value;
-   try{if(value.includes("token="))token=new URL(value).searchParams.get("token")||value;}catch{}
-   try{const d=await request("/api/seller/scan","POST",{qr_token:token});renderCustomer(d.customer||d);}
-   catch(e){showMessage("saleMsg",e.message,true);}
-  });
- }catch(e){showMessage("saleMsg",e.message,true);}
+
+  await scanner.start(
+   {facingMode:"environment"},
+   {fps:10,qrbox:{width:220,height:220}},
+   async value=>{
+    await stopScanner();
+
+    let token=value;
+    try{
+     if(value.includes("token=")){
+      token=new URL(value).searchParams.get("token")||value;
+     }
+    }catch{}
+
+    try{
+     const d=await request("/api/seller/scan","POST",{qr_token:token});
+     renderCustomer(d.customer||d);
+    }catch(e){
+     showMessage("saleMsg",e.message,true);
+    }
+   }
+  );
+ }catch(e){
+  showMessage("saleMsg",e.message,true);
+ }
 }
-async function stopScanner(){if(scanner){try{if(scanner.isScanning)await scanner.stop();}catch{}}}
+
+async function stopScanner(){
+ if(scanner){
+  try{
+   if(scanner.isScanning)await scanner.stop();
+  }catch{}
+ }
+}
+
 function renderCustomer(c){
- currentCustomer=c;const pts=c.points??c.balance??0;
+ currentCustomer=c;
+ const pts=c.points??c.balance??0;
+
  $("customerCard").classList.remove("hidden");
- $("customerInfo").innerHTML='<h2>'+esc(c.name)+'</h2><p>DNI: '+esc(c.dni)+'</p><p style="font-size:24px;color:#245a9b"><b>'+esc(pts)+' puntos</b></p>'+
- '<div class="grid"><div><label>Importe de compra ($)</label><input id="purchaseAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 3000"><button class="green" style="margin-top:8px;width:100%" onclick="purchase()">Sumar puntos</button></div>'+
- '<div><label>Premio para canjear</label><select id="redeemSelect"><option value="">Seleccionar premio</option>'+productsCache.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' ('+esc(p.points)+' pts)</option>').join("")+'</select><button class="red" style="margin-top:8px;width:100%" onclick="redeem()">Canjear premio</button></div></div>';
+
+ $("customerInfo").innerHTML=
+ '<h2>'+esc(c.name)+'</h2>'+
+ '<p>DNI: '+esc(c.dni)+'</p>'+
+ '<p style="font-size:24px;color:#245a9b"><b>'+esc(pts)+' puntos</b></p>'+
+ '<div class="grid">'+
+ '<div><label>Importe de compra ($)</label>'+
+ '<input id="purchaseAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 3000">'+
+ '<button class="green" style="margin-top:8px;width:100%" onclick="purchase()">Sumar puntos</button></div>'+
+ '<div><label>Premio para canjear</label>'+
+ '<select id="redeemSelect"><option value="">Seleccionar premio</option>'+
+ productsCache.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' ('+esc(p.points)+' pts)</option>').join("")+
+ '</select>'+
+ '<button class="red" style="margin-top:8px;width:100%" onclick="redeem()">Canjear premio</button></div>'+
+ '</div>';
+
  $("saleMsg").innerHTML="";
 }
+
 async function purchase(){
- const amount=Number($("purchaseAmount").value);if(!amount||amount<=0)return toast("Ingresa un importe válido.");
- try{const d=await request("/api/seller/purchase","POST",{customer_id:currentCustomer.id,amount});
- toast("Compra registrada. Puntos sumados: "+(d.points_added??d.points??"OK"));
- await refreshCustomer();
- }catch(e){toast(e.message);}
+ const amount=Number($("purchaseAmount").value);
+
+ if(!amount||amount<=0)return toast("Ingresa un importe válido.");
+
+ try{
+  const d=await request("/api/seller/purchase","POST",{
+   customer_id:currentCustomer.id,
+   amount
+  });
+
+  toast("Compra registrada. Puntos sumados: "+(d.points_added??d.points??"OK"));
+  await refreshCustomer();
+
+ }catch(e){
+  toast(e.message);
+ }
 }
+
 async function redeem(){
- const product_id=$("redeemSelect").value;if(!product_id)return toast("Selecciona un premio.");
+ const product_id=$("redeemSelect").value;
+
+ if(!product_id)return toast("Selecciona un premio.");
  if(!confirm("¿Confirmas el canje?"))return;
- try{await request("/api/seller/redeem","POST",{customer_id:currentCustomer.id,product_id});toast("Canje realizado.");await refreshCustomer();}
- catch(e){toast(e.message);}
+
+ try{
+  await request("/api/seller/redeem","POST",{
+   customer_id:currentCustomer.id,
+   product_id
+  });
+
+  toast("Canje realizado.");
+  await refreshCustomer();
+
+ }catch(e){
+  toast(e.message);
+ }
 }
+
 async function refreshCustomer(){
  try{
-  const d=await request("/api/seller/scan","POST",{qr_token:currentCustomer.qr_token||currentCustomer.client_token||currentCustomer.id});
+  const d=await request("/api/seller/scan","POST",{
+   qr_token:currentCustomer.qr_token||currentCustomer.client_token||currentCustomer.id
+  });
   renderCustomer(d.customer||d);
- }catch(e){toast("Operación guardada. Para actualizar el saldo, vuelve a buscar al cliente.");}
+ }catch(e){
+  toast("Operación guardada. Para actualizar el saldo, vuelve a buscar al cliente.");
+ }
 }
+
 async function loadMovements(){
  $("movementList").textContent="Cargando…";
- try{const d=await request("/api/admin/movements");const a=Array.isArray(d)?d:(d.movements||d.items||[]);
- $("movementList").innerHTML=a.slice(0,60).map(m=>'<div class="item"><div><b>'+esc(m.customer_name||"Cliente")+'</b><small>'+esc(m.description||m.type||"Movimiento")+' · '+esc(m.created_at||m.date||"")+'</small></div><b>'+((Number(m.points)>0)?"+":"")+esc(m.points??0)+' pts</b></div>').join("")||'<div class="notice">Todavía no hay movimientos.</div>';
- }catch(e){$("movementList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>';}
+
+ try{
+  const d=await request("/api/admin/movements");
+  const a=Array.isArray(d)?d:(d.movements||d.items||[]);
+
+  $("movementList").innerHTML=a.slice(0,60).map(m=>
+   '<div class="item"><div><b>'+esc(m.customer_name||"Cliente")+'</b><small>'+
+   esc(m.description||m.type||"Movimiento")+' · '+esc(m.created_at||m.date||"")+
+   '</small></div><b>'+((Number(m.points)>0)?"+":"")+esc(m.points??0)+' pts</b></div>'
+  ).join("")||'<div class="notice">Todavía no hay movimientos.</div>';
+
+ }catch(e){
+  $("movementList").innerHTML='<div class="notice error">'+esc(e.message)+'</div>';
+ }
 }
-function copyValue(encoded){const value=decodeURIComponent(encoded);if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(value).then(()=>toast("Copiado.")).catch(()=>prompt("Copia el enlace:",value));else prompt("Copia el enlace:",value);}
-function toast(msg){let t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#183d65;color:white;border:1px solid #8fb1d5;padding:11px 16px;z-index:20;max-width:90%;box-shadow:0 2px 8px #0005";document.body.appendChild(t);}t.textContent=msg;t.classList.remove("hidden");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.add("hidden"),3000);}
-if(sessionStorage.getItem("lin_points_open")==="1"){
- $("login").classList.add("hidden");$("app").classList.remove("hidden");$("exitBtn").classList.remove("hidden");API=localStorage.getItem("lin_points_api")||DEFAULT_API;loadHome();
+
+function copyValue(encoded){
+ const value=decodeURIComponent(encoded);
+
+ if(navigator.clipboard&&window.isSecureContext){
+  navigator.clipboard.writeText(value)
+   .then(()=>toast("Copiado."))
+   .catch(()=>prompt("Copia el enlace:",value));
+ }else{
+  prompt("Copia el enlace:",value);
+ }
 }
+
+function toast(msg){
+ let t=$("toast");
+
+ if(!t){
+  t=document.createElement("div");
+  t.id="toast";
+  t.style.cssText="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#183d65;color:white;border:1px solid #8fb1d5;padding:11px 16px;z-index:20;max-width:90%;box-shadow:0 2px 8px #0005";
+  document.body.appendChild(t);
+ }
+
+ t.textContent=msg;
+ t.classList.remove("hidden");
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.classList.add("hidden"),3000);
+}
+
+// ========================================
+// CUENTA PERSONAL DEL CLIENTE
+// ========================================
+
+function formatClientDate(value){
+ if(!value)return "";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return String(value);
+
+ return date.toLocaleString("es-AR",{
+  dateStyle:"short",
+  timeStyle:"short"
+ });
+}
+
+async function loadClientAccount(){
+ $("login").classList.add("hidden");
+ $("app").classList.add("hidden");
+ $("exitBtn").classList.add("hidden");
+ $("clientView").classList.remove("hidden");
+ $("pageFooter").classList.add("hidden");
+
+ $("clientMessage").classList.remove("error");
+ $("clientMessage").textContent="Consultando tu cuenta de puntos...";
+
+ try{
+  const data=await request(
+   "/api/client/account?token="+encodeURIComponent(CLIENT_TOKEN)
+  );
+
+  if(!data.customer){
+   throw new Error("No se encontró la cuenta del cliente.");
+  }
+
+  const customer=data.customer;
+
+  $("clientName").textContent="Hola, "+(customer.name||"Cliente");
+  $("clientPoints").textContent=Number(customer.points||0);
+
+  const products=Array.isArray(data.products)?data.products:[];
+  const movements=Array.isArray(data.movements)?data.movements:[];
+
+  $("clientProducts").innerHTML=products
+   .filter(p=>p.active===undefined||Number(p.active)===1)
+   .map(p=>`
+    <div class="client-product">
+     <div>
+      <b>${esc(p.name)}</b>
+      <small class="muted">Premio disponible</small>
+     </div>
+     <b>${esc(p.points)} pts</b>
+    </div>
+   `).join("")||'<div class="notice">Todavía no hay premios disponibles.</div>';
+
+  $("clientMovements").innerHTML=movements.map(m=>{
+   const points=Number(m.points||0);
+   const sign=points>0?"+":"";
+
+   return `
+    <div class="client-movement">
+     <b>${esc(m.description||m.type||"Movimiento")}</b>
+     <small>${esc(formatClientDate(m.created_at))}</small>
+     <b>${sign}${esc(points)} puntos</b>
+    </div>
+   `;
+  }).join("")||'<div class="notice">Todavía no tienes movimientos.</div>';
+
+  $("clientMessage").classList.add("hidden");
+  $("clientContent").classList.remove("hidden");
+
+ }catch(error){
+  $("clientContent").classList.add("hidden");
+  $("clientMessage").classList.remove("hidden");
+  $("clientMessage").classList.add("error");
+  $("clientMessage").textContent=
+   "No pudimos cargar tu cuenta. Comprueba que el enlace sea correcto. "+error.message;
+ }
+}
+
+// ========================================
+// INICIO DEL SISTEMA
+// ========================================
+
+async function boot(){
+ API=localStorage.getItem("lin_points_api")||DEFAULT_API;
+
+ // El token tiene prioridad absoluta: no abre el panel interno.
+ if(CLIENT_TOKEN){
+  await loadClientAccount();
+  return;
+ }
+
+ $("clientView").classList.add("hidden");
+ $("pageFooter").classList.remove("hidden");
+
+ if(sessionStorage.getItem("lin_points_open")==="1"){
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("exitBtn").classList.remove("hidden");
+  await loadHome();
+ }else{
+  $("login").classList.remove("hidden");
+  $("app").classList.add("hidden");
+ }
+}
+
 $("apiInput").value=API;
+boot();
+
 </script>
 </body>
 </html>
